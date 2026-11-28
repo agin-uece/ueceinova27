@@ -1,4 +1,4 @@
-# INOVA27 - Ecossistema Acadêmico de Inovação
+# Inova UECE - Ecossistema Acadêmico de Inovação
 
 Plataforma acadêmica estruturada em microsserviços conteinerizados, focada em inovação tecnológica e busca semântica assistida por Inteligência Artificial.
 
@@ -17,7 +17,7 @@ Plataforma acadêmica estruturada em microsserviços conteinerizados, focada em 
 
 ## Visão Geral
 
-O INOVA27 é um ecossistema moderno que integra:
+O Inova UECE é um ecossistema moderno que integra:
 
 - **Busca Semântica:** utiliza `pgvector` e modelos de embeddings do Ollama.
 - **IA Generativa:** expansão de consultas utilizando o modelo Phi-3.
@@ -53,7 +53,7 @@ Antes de iniciar, certifique-se de ter instalado:
 
 ## Implantação em Produção (DETIC)
 
-> **Atenção, DETIC:** esta versão do INOVA27 **não é uma aplicação estática**. Ela é composta por frontend (Next.js), backend (Java/Spring Boot), banco PostgreSQL com `pgvector` e um serviço de IA (Ollama). Todos são executados em containers pelo Docker Compose. **Em produção, utilize somente o perfil `prod`** (não suba SonarQube nem ferramentas de desenvolvimento).
+> **Atenção, DETIC:** esta versão do Inova UECE **não é uma aplicação estática**. Ela é composta por frontend (Next.js), backend (Java/Spring Boot), banco PostgreSQL com `pgvector` e um serviço de IA (Ollama). Todos são executados em containers pelo Docker Compose. **Em produção, utilize somente o perfil `prod`** (não suba SonarQube nem ferramentas de desenvolvimento).
 
 ### Componentes e versões
 
@@ -330,4 +330,4 @@ A listagem deverá conter os modelos `mxbai-embed-large` e `phi3`.
 
 ---
 
-*Desenvolvido para o INOVA27 - 2026*
+*Desenvolvido para o Inova UECE - 2026*

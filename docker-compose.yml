@@ -1,5 +1,5 @@
 # =============================================================================
-# INOVA27 - Docker Compose com Profiles
+# Inova UECE - Docker Compose com Profiles
 #
 #   dev   -> app com hot reload + SonarQube + sonar-scanner (ferramentas de dev)
 #   test  -> banco descartável + execução dos testes do backend

@@ -189,7 +189,7 @@ export default function ValidarUsuariosPage() {
                     <div className="space-y-1">
                         <h4 className="font-black text-orange-800 text-sm uppercase">Importante</h4>
                         <p className="text-xs text-orange-700 leading-relaxed">
-                            A validação de um usuário permite que ele publique dados em nome da Inova27.
+                            A validação de um usuário permite que ele publique dados em nome da Inova UECE.
                             Verifique sempre se o e-mail possui o domínio institucional <strong>@uece.br</strong> antes de conceder o acesso definitivo.
                         </p>
                     </div>

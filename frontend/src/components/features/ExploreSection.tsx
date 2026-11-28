@@ -71,7 +71,7 @@ export function ExploreSection() {
         <div className="relative z-20 w-full max-w-6xl mx-auto px-6 flex flex-col items-center text-center">
           
           <div className="mb-16">
-            <span className="text-orange-400 font-bold tracking-widest uppercase text-sm mb-4 block">Ecossistema Inova27</span>
+            <span className="text-orange-400 font-bold tracking-widest uppercase text-sm mb-4 block">Ecossistema Inova UECE</span>
             <h2 className="text-4xl md:text-5xl font-black drop-shadow-lg text-white">
               Explore nossa rede de inovação
             </h2>
