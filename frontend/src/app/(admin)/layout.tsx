@@ -146,7 +146,10 @@ export default function AdminRootLayout({
                 priority
               />
               <h2 className="text-xl font-bold text-orange-400 text-center">
-                Inova UECE <span className="text-white font-light">Admin</span>
+                Inova UECE
+                {hasToken && userRole.toUpperCase() === "ADMIN" && (
+                  <span className="text-white font-light"> Admin</span>
+                )}
               </h2>
             </>
           ) : (
