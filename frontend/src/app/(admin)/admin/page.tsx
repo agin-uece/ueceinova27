@@ -7,7 +7,7 @@ export default function AdminDashboard() {
     <div className="space-y-8">
       <div>
         <h1 className="text-3xl font-bold text-slate-900">Visão Geral</h1>
-        <p className="text-slate-500 mt-2">Bem-vindo ao painel de gestão de dados do Inova 27º.</p>
+        <p className="text-slate-500 mt-2">Bem-vindo ao painel de gestão de dados do Inova UECE.</p>
       </div>
 
       {/* cards de estatísticas */}

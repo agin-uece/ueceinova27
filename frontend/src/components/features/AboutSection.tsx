@@ -8,20 +8,20 @@ export function AboutSection() {
         <div className="space-y-6 text-justify text-gray-700">
           <h2 className="text-3xl md:text-4xl font-bold text-gray-900 text-left">
             <span className="text-purple-700">Sobre</span><br />
-            o Inova 27°
+            o Inova UECE
           </h2>
           
           <p>
-            O Inova 27° é um portal desenvolvido pela Agência de Inovação da Universidade Estadual do Ceará (AGIN/UECE) para facilitar o acesso às informações sobre as tecnologias e laboratórios da universidade. Aqui, qualquer pessoa pode realizar uma busca simples e encontrar soluções, competências e estruturas disponíveis para pesquisa, desenvolvimento e inovação. 
+            O Inova UECE é um portal desenvolvido pela Agência de Inovação da Universidade Estadual do Ceará (AGIN/UECE) para facilitar o acesso às informações sobre as tecnologias e laboratórios da universidade. Aqui, qualquer pessoa pode realizar uma busca simples e encontrar soluções, competências e estruturas disponíveis para pesquisa, desenvolvimento e inovação. 
           </p>
           <p>
-            Inspirado na temperatura média do Ceará, o Inova 27° reflete o calor humano, a energia e a vitalidade que caracterizam o ecossistema de conhecimento e empreendedorismo da UECE.  
+            Inspirado na temperatura média do Ceará, o Inova UECE reflete o calor humano, a energia e a vitalidade que caracterizam o ecossistema de conhecimento e empreendedorismo da UECE.  
           </p>
           <p>
             A AGIN/UECE foi oficialmente lançada em 5 de maio de 2023, absorvendo as atribuições do antigo Núcleo de Inovação Tecnológica (NIT), conforme a Resolução nº 1170/2023 – CD. Sua missão é impulsionar a cultura e as práticas inovadoras na universidade, articulando iniciativas de inovação e empreendedorismo, conectando pesquisadores, empresas e instituições parceiras, e promovendo a transferência de conhecimento e tecnologia. 
           </p>
           <p>
-            O Inova 27° é um espaço exclusivo para aproximar a universidade da sociedade e do setor produtivo, promovendo a visibilidade das pesquisas, estimulando novas parcerias e fomentando soluções inovadoras que gerem impacto positivo acadêmico, científico, tecnológico e econômico.
+            O Inova UECE é um espaço exclusivo para aproximar a universidade da sociedade e do setor produtivo, promovendo a visibilidade das pesquisas, estimulando novas parcerias e fomentando soluções inovadoras que gerem impacto positivo acadêmico, científico, tecnológico e econômico.
           </p>
         </div>
 

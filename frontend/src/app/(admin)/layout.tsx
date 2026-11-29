@@ -146,7 +146,7 @@ export default function AdminRootLayout({
                 priority
               />
               <h2 className="text-xl font-bold text-orange-400 text-center">
-                Inova27º <span className="text-white font-light">Admin</span>
+                Inova UECE <span className="text-white font-light">Admin</span>
               </h2>
             </>
           ) : (

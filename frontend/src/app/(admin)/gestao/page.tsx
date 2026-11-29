@@ -107,10 +107,10 @@ export default function GestaoDashboard() {
         <div className="absolute top-0 right-0 w-64 h-64 bg-orange-50 rounded-full blur-3xl -mr-20 -mt-20 opacity-50 pointer-events-none" />
         <div className="relative z-10">
           <h2 className="text-3xl font-black text-gray-900 mb-2">
-            {user ? `Olá, ${user.nome}! 👋` : "Bem-vindo ao Inova27! 👋"}
+            {user ? `Olá, ${user.nome}! 👋` : "Bem-vindo ao Inova UECE! 👋"}
           </h2>
           <p className="text-gray-500">
-            {user ? "Seja bem-vindo(a) à plataforma da Inova27. Utilize o menu lateral para navegar." : "Explore os conteúdos da plataforma ou faça login para acessar mais recursos."}
+            {user ? "Seja bem-vindo(a) à plataforma da Inova UECE. Utilize o menu lateral para navegar." : "Explore os conteúdos da plataforma ou faça login para acessar mais recursos."}
           </p>
         </div>
         <div className="relative z-10 flex flex-col items-start md:items-end gap-2">
