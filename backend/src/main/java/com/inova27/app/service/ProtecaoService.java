@@ -23,6 +23,7 @@ import java.util.List;
 public class ProtecaoService {
 
     private static final String ENTIDADE_PROTECAO = "Protecao";
+    private static final String MSG_COD_ID_EM_USO = "Já existe uma proteção com este Código ID.";
 
     private final ProtecaoRepository repository;
     private final JogoRepository jogoRepository;
@@ -38,7 +39,7 @@ public class ProtecaoService {
         }
 
         if (dto.codId() != null && repository.existsByCodId(dto.codId())) {
-            throw new BusinessException("Já existe uma proteção com este Código ID.");
+            throw new BusinessException(MSG_COD_ID_EM_USO);
         }
 
         Protecao protecao = new Protecao();
@@ -78,7 +79,7 @@ public class ProtecaoService {
 
         Protecao salva = repository.save(protecao);
         var doc = mapper.fromProtecao(salva);
-        indexador.indexar(doc);
+        indexador.agendarIndexacao(doc);
         ProtecaoResponseDTO responseDTO = toResponseDTO(salva);
 
         auditoriaService.registrarLog(
@@ -110,12 +111,17 @@ public class ProtecaoService {
         Protecao protecao = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Proteção não encontrada para atualização."));
 
+        if (dto.codId() != null && !dto.codId().isBlank()
+                && repository.existsByCodIdAndIdNot(dto.codId(), id)) {
+            throw new BusinessException(MSG_COD_ID_EM_USO);
+        }
+
         mapearCamposAtualizacao(protecao, dto);
 
         Protecao atualizada = repository.save(protecao);
 
         var doc = mapper.fromProtecao(atualizada);
-        indexador.indexar(doc);
+        indexador.agendarIndexacao(doc);
 
         auditoriaService.registrarLog(
                 ENTIDADE_PROTECAO,

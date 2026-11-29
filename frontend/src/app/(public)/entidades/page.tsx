@@ -5,9 +5,13 @@ import { Tag, SectionHeader } from "@/components/ui/SharedUI";
 import { SidebarDetalhes } from "@/components/detalhes/SidebarDetalhes";
 import { SecaoPessoas, SecaoStartups, SecaoProtecoes, SecaoJogos, SecaoLaboratorios, SecaoServicos } from "@/components/detalhes/EntitySections";
 
+// Esta página roda no servidor do Next (dentro do container): "localhost" seria o próprio container do front.
+// Sem a variável, mantém o endereço usado no perfil prod.
+const API_INTERNA = process.env.API_URL_INTERNA ?? "http://inova27-backend:8080";
+
 async function getDetalhes(entidade: string, id: string) {
     try {
-        const res = await fetch(`http://inova27-backend:8080/${entidade}/${id}`, { cache: "no-store" });
+        const res = await fetch(`${API_INTERNA}/${entidade}/${id}`, { cache: "no-store" });
         return res.ok ? await res.json() : null;
     } catch (e) { return null; }
 }
@@ -17,19 +21,38 @@ export default async function EntidadeDetailsPage({ searchParams }: { searchPara
     if (!entidade || !id) return null;
 
     const data = await getDetalhes(entidade, id);
-    console.log("=== DADOS DA STARTUP RETORNADOS PELA API ===", JSON.stringify(data, null, 2));
     if (!data) return <div className="p-20 text-center font-bold text-red-500 uppercase tracking-widest">Item não encontrado no Inova27.</div>;
 
     // Busca específica para nome de jogo em Proteções
     let nomeJogoVinculado = null;
     if (entidade === 'protecoes' && data.jogoId) {
         try {
-            const resJogo = await fetch(`http://inova27-backend:8080/jogos/${data.jogoId}`, { cache: "no-store" });
+            const resJogo = await fetch(`${API_INTERNA}/jogos/${data.jogoId}`, { cache: "no-store" });
             if (resJogo.ok) nomeJogoVinculado = (await resJogo.json()).nome;
         } catch (e) { console.error(e); }
     }
 
-    const nome = data.nome || data.titulo || "Sem Nome";
+    // Busca específica para serviços prestados pelo Laboratório
+    let servicosDoLaboratorio: any[] = [];
+    if (entidade === 'laboratorios' && data.nome) {
+        try {
+            const resServicos = await fetch(`${API_INTERNA}/servicos`, { cache: "no-store" });
+            if (resServicos.ok) {
+                const todosServicos = await resServicos.json();
+                const lista = Array.isArray(todosServicos) ? todosServicos : (todosServicos.content || []);
+                servicosDoLaboratorio = lista.filter((s: any) =>
+                    Array.isArray(s.prestadoresNomes) &&
+                    s.prestadoresNomes.some(
+                        (prestador: string) => prestador.trim().toLowerCase() === data.nome.trim().toLowerCase()
+                    )
+                );
+            }
+        } catch (e) { console.error(e); }
+    }
+
+    // Serviço não tem "nome": usa os prestadores, como no card da listagem
+    const nomeServico = entidade === 'servicos' && data.prestadoresNomes?.length ? data.prestadoresNomes.join(", ") : null;
+    const nome = data.nome || data.titulo || nomeServico || "Sem Nome";
     const defaultImage = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRO1HxPlq-7dE9Qk7GSDm7CvcVHhtgaS1c5pw&s";
     const foto = data.urlFoto || (data.fotos?.[0]) || data.logo || defaultImage;
     const urlRetorno = `/${entidade}/pesquisar`;
@@ -51,8 +74,8 @@ export default async function EntidadeDetailsPage({ searchParams }: { searchPara
                         </Link>
                         <Tag>{entidade}</Tag>
                         {data.status && <Tag color="bg-red-50 text-red-600 border-red-100">{data.status}</Tag>}
+                        {data.incubacao && <Tag color="bg-red-50 text-red-600 border-red-100">{data.incubacao}</Tag>}
                         {data.papel && <Tag color="bg-indigo-50 text-indigo-600 border-indigo-100">{data.papel.replace('_', ' ')}</Tag>}
-                        {data.natureza && typeof data.natureza === 'string' && <Tag color="bg-purple-50 text-purple-700 border-purple-200">{data.natureza.replace(/_/g, ' ')}</Tag>}
                         
                         {/* RESTAURADO: Array de naturezas de laboratório */}
                         {data.naturezas?.map((nat: string) => <Tag key={nat} color="bg-blue-50 text-blue-700 border-blue-200">{nat.replace(/_/g, ' ')}</Tag>)}
@@ -85,7 +108,7 @@ export default async function EntidadeDetailsPage({ searchParams }: { searchPara
                     {entidade === 'startups' && <SecaoStartups data={data} />}
                     {entidade === 'protecoes' && <SecaoProtecoes data={data} />}
                     {entidade === 'jogos' && <SecaoJogos data={data} />}
-                    {entidade === 'laboratorios' && <SecaoLaboratorios data={data} />}
+                    {entidade === 'laboratorios' && <SecaoLaboratorios data={data} servicos={servicosDoLaboratorio} />}
                     {entidade === 'servicos' && <SecaoServicos data={data} />}
                 </div>
 

@@ -7,9 +7,7 @@ import com.inova27.app.dto.jogo.JogoUpdateDTO;
 import com.inova27.app.exception.*;
 import com.inova27.app.mapper.DocumentoSemanticoMapper;
 import com.inova27.app.model.*;
-import com.inova27.app.repository.EngineRepository;
 import com.inova27.app.repository.JogoRepository;
-import com.inova27.app.repository.LinguagemRepository;
 import com.inova27.app.specification.jogo.JogoSpecification;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -34,8 +32,6 @@ public class JogoService {
     private final JogoRepository repository;
     private final DocumentoSemanticoMapper mapper;
     private final IndexadorSemanticoService indexador;
-    private final EngineRepository engineRepository;
-    private final LinguagemRepository linguagemRepository;
     private final AuditoriaService auditoriaService;
     private final SolicitacaoAlteracaoService solicitacaoService;
 
@@ -53,12 +49,13 @@ public class JogoService {
         if (dto.nome() == null || dto.nome().isBlank()) {
             throw new IllegalArgumentException("O nome do jogo é obrigatório.");
         }
-        if (repository.existsByNome(dto.nome())) {
-            throw new JogoJaExisteException(dto.nome());
+        String nomeNormalizado = dto.nome().trim();
+        if (repository.existsByNomeIgnoreCase(nomeNormalizado)) {
+            throw new JogoJaExisteException(nomeNormalizado);
         }
 
         Jogo jogo = new Jogo();
-        jogo.setNome(dto.nome());
+        jogo.setNome(nomeNormalizado);
         jogo.setDescricao(dto.descricao());
         jogo.setGenero(dto.genero());
         jogo.setPlataforma(dto.plataforma());
@@ -75,15 +72,10 @@ public class JogoService {
         jogo.setEstagioDesenvolvimento(dto.estagioDesenvolvimento());
         jogo.setUrlFoto(dto.urlFoto());
 
-        if (dto.engineId() != null) {
-            var engine = engineRepository.findById(dto.engineId())
-                    .orElseThrow(() -> new IllegalArgumentException("Engine não encontrada"));
-            jogo.setEngine(engine);
-        }
+        jogo.setEngine(normalizarEngine(dto.engine()));
 
-        if (dto.linguagensIds() != null && !dto.linguagensIds().isEmpty()) {
-            var linguagens = new HashSet<>(linguagemRepository.findAllById(dto.linguagensIds()));
-            jogo.setLinguagens(linguagens);
+        if (dto.linguagens() != null) {
+            jogo.setLinguagens(normalizarLinguagens(dto.linguagens()));
         }
 
         jogo.setFaixaEtaria(dto.faixaEtaria());
@@ -103,7 +95,7 @@ public class JogoService {
 
         if (salvo.getStatus() == StatusValidacao.APROVADO) {
             var doc = mapper.fromJogo(salvo);
-            indexador.indexar(doc);
+            indexador.agendarIndexacao(doc);
         }
 
         JogoResponseDTO responseDTO = toResponseDTO(salvo);
@@ -121,9 +113,9 @@ public class JogoService {
 
         if (aprovado) {
             jogo.setStatus(StatusValidacao.APROVADO);
-            var doc = mapper.fromJogo(jogo);
-            indexador.indexar(doc);
             repository.save(jogo);
+            var doc = mapper.fromJogo(jogo);
+            indexador.agendarIndexacao(doc);
         } else {
             jogo.setStatus(StatusValidacao.REJEITADO);
             repository.save(jogo);
@@ -188,6 +180,11 @@ public class JogoService {
 
         verificarPermissaoEdicao(jogo, usuario);
 
+        if (dto.nome() != null && !dto.nome().isBlank()
+                && repository.existsByNomeIgnoreCaseAndIdNot(dto.nome().trim(), id)) {
+            throw new JogoJaExisteException(dto.nome().trim());
+        }
+
         if (!isAdmin(usuario)) {
             solicitacaoService.registrarSolicitacao(
                     TipoEntidade.JOGO, id, TipoAcao.EDICAO, dto, usuario.getId());
@@ -202,7 +199,7 @@ public class JogoService {
 
         if (atualizado.getStatus() == StatusValidacao.APROVADO) {
             var doc = mapper.fromJogo(atualizado);
-            indexador.indexar(doc);
+            indexador.agendarIndexacao(doc);
         }
 
         auditoriaService.registrarLog(ENTIDADE_JOGO, atualizado.getId(), AcaoAuditoria.EDICAO, usuario.getId(), dto);
@@ -261,7 +258,7 @@ public class JogoService {
 
     // 🔥 DIVISÃO 1: Apenas os atributos básicos
     private void aplicarAtributosBasicos(Jogo jogo, JogoUpdateDTO dto) {
-        if (dto.nome() != null && !dto.nome().isBlank()) jogo.setNome(dto.nome());
+        if (dto.nome() != null && !dto.nome().isBlank()) jogo.setNome(dto.nome().trim());
         if (dto.descricao() != null) jogo.setDescricao(dto.descricao());
         if (dto.genero() != null) jogo.setGenero(dto.genero());
         if (dto.plataforma() != null) jogo.setPlataforma(dto.plataforma());
@@ -276,18 +273,29 @@ public class JogoService {
         if (dto.urlFoto() != null) jogo.setUrlFoto(dto.urlFoto());
     }
 
-    // 🔥 DIVISÃO 2: Apenas as buscas no banco e coleções
+    // 🔥 DIVISÃO 2: Engine e coleções de texto
     private void aplicarRelacionamentos(Jogo jogo, JogoUpdateDTO dto) {
-        if (dto.engineId() != null) {
-            var engine = engineRepository.findById(dto.engineId())
-                    .orElseThrow(EngineNaoEncontradaException::new);
-            jogo.setEngine(engine);
+        if (dto.engine() != null) {
+            jogo.setEngine(normalizarEngine(dto.engine()));
         }
 
-        if (dto.linguagensIds() != null) {
-            var linguagens = new HashSet<>(linguagemRepository.findAllById(dto.linguagensIds()));
-            jogo.setLinguagens(linguagens);
+        if (dto.linguagens() != null) {
+            jogo.setLinguagens(normalizarLinguagens(dto.linguagens()));
         }
+    }
+
+    private String normalizarEngine(String engine) {
+        if (engine == null || engine.isBlank()) {
+            return null;
+        }
+        return engine.trim();
+    }
+
+    private Set<String> normalizarLinguagens(Set<String> linguagens) {
+        return linguagens.stream()
+                .filter(l -> l != null && !l.isBlank())
+                .map(String::trim)
+                .collect(Collectors.toCollection(HashSet::new));
     }
 
     // 🔹 MAPPER
@@ -296,11 +304,7 @@ public class JogoService {
                 jogo.getProtecoes().stream().map(Protecao::getNome).collect(Collectors.toSet());
 
         Set<String> linguagens = jogo.getLinguagens() == null ? new HashSet<>() :
-                jogo.getLinguagens().stream()
-                        .map(Linguagem::getNome)
-                        .collect(Collectors.toSet());
-
-        String engineNome = jogo.getEngine() != null ? jogo.getEngine().getNome() : null;
+                new HashSet<>(jogo.getLinguagens());
 
         return new JogoResponseDTO(
                 jogo.getId(),
@@ -312,7 +316,7 @@ public class JogoService {
                 jogo.getLinkDownload(),
                 jogo.getSite(),
                 linguagens,
-                engineNome,
+                jogo.getEngine(),
                 nomesProtecoes,
                 jogo.getTipoJogo(),
                 jogo.getAnoDesenvolvimento(),

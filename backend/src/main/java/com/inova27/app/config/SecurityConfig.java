@@ -43,11 +43,8 @@ public class SecurityConfig {
     @Value("${api.paths.servicos-id}")
     private String pathServicosId;
 
-    @Value("${api.paths.engines-id}")
-    private String pathEnginesId;
-
-    @Value("${api.paths.linguagens-id}")
-    private String pathLinguagensId;
+    @Value("${api.paths.incubacoes-id}")
+    private String pathIncubacoesId;
 
     @Bean
     public SecurityFilterChain securityFilterChain(
@@ -71,6 +68,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/auth/primeiro-acesso").permitAll()
                         .requestMatchers(HttpMethod.POST, "/auth/login").permitAll()
                         .requestMatchers(HttpMethod.POST, "/auth/register").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/auth/register/solicitar-codigo").permitAll()
                         .requestMatchers(HttpMethod.POST, "/auth/forgot-password").permitAll()
                         .requestMatchers(HttpMethod.POST, "/auth/reset-password").permitAll()
                         .requestMatchers(HttpMethod.GET, "/busca").permitAll()
@@ -117,16 +115,12 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/servicos").hasRole(ROLE_ADMIN)
                         .requestMatchers(HttpMethod.PUT, pathServicosId).hasRole(ROLE_ADMIN)
                         .requestMatchers(HttpMethod.DELETE, pathServicosId).hasRole(ROLE_ADMIN)
-                        .requestMatchers(HttpMethod.GET, "/engines").permitAll()
-                        .requestMatchers(HttpMethod.GET, pathEnginesId).permitAll()
-                        .requestMatchers(HttpMethod.POST, "/engines").hasRole(ROLE_ADMIN)
-                        .requestMatchers(HttpMethod.PUT, pathEnginesId).hasRole(ROLE_ADMIN)
-                        .requestMatchers(HttpMethod.DELETE, pathEnginesId).hasRole(ROLE_ADMIN)
-                        .requestMatchers(HttpMethod.GET, "/linguagens").permitAll()
-                        .requestMatchers(HttpMethod.GET, pathLinguagensId).permitAll()
-                        .requestMatchers(HttpMethod.POST, "/linguagens").hasRole(ROLE_ADMIN)
-                        .requestMatchers(HttpMethod.PUT, pathLinguagensId).hasRole(ROLE_ADMIN)
-                        .requestMatchers(HttpMethod.DELETE, pathLinguagensId).hasRole(ROLE_ADMIN)
+                        // Leitura pública: o filtro da pesquisa pública de startups precisa da lista
+                        .requestMatchers(HttpMethod.GET, "/incubacoes").permitAll()
+                        .requestMatchers(HttpMethod.GET, pathIncubacoesId).permitAll()
+                        .requestMatchers(HttpMethod.POST, "/incubacoes").hasRole(ROLE_ADMIN)
+                        .requestMatchers(HttpMethod.PUT, pathIncubacoesId).hasRole(ROLE_ADMIN)
+                        .requestMatchers(HttpMethod.DELETE, pathIncubacoesId).hasRole(ROLE_ADMIN)
                         .anyRequest().hasRole(ROLE_ADMIN)
                 )
                 .addFilterBefore(securityFilter, UsernamePasswordAuthenticationFilter.class)

@@ -62,7 +62,7 @@ public class DocumentoSemanticoMapper {
     // 🎮 JOGO
     public DocumentoSemantico fromJogo(Jogo j) {
 
-        String engineNome = j.getEngine() != null ? j.getEngine().getNome() : "Não especificada";
+        String engineNome = (j.getEngine() != null && !j.getEngine().isBlank()) ? j.getEngine().trim() : "Não especificada";
         String linguagens = extrairNomesLinguagens(j.getLinguagens());
 
         String criadores = (j.getCriadores() == null || j.getCriadores().isEmpty()) ? "" :
@@ -176,7 +176,8 @@ public class DocumentoSemanticoMapper {
                 Nome: %s
                 Area: %s
                 Natureza: %s
-                Vinculado a: %s
+                Curso: %s
+                Centro: %s
                 Coordenacao: %s
                 Localizacao: %s
                 Parcerias: %s
@@ -188,7 +189,8 @@ public class DocumentoSemanticoMapper {
                 safe(l.getNome()),
                 safe(l.getArea()),
                 naturezas,
-                safe(l.getVinculado()),
+                safe(l.getCurso()),
+                safe(l.getCentro()),
                 safe(l.getCoordenacao()),
                 safe(l.getLocalizacao()),
                 safe(l.getParcerias()),
@@ -213,22 +215,23 @@ public class DocumentoSemanticoMapper {
 
         String nomesPessoas = (s.getPessoas() == null || s.getPessoas().isEmpty()) ? "" :
                 s.getPessoas().stream().map(Pessoa::getNome).collect(Collectors.joining(", "));
+        String nomeIncubacao = s.getIncubacao() != null ? s.getIncubacao().getNome() : null;
 
         String descricao = "Startup da área " + safe(s.getArea()) +
                 ", fundada em " + safe(String.valueOf(s.getDataFundacao())) +
-                ", status: " + safe(String.valueOf(s.getStatus()));
+                ", incubação: " + safe(nomeIncubacao);
 
         String texto = """
                 Nome: %s
                 Area: %s
-                Status: %s
+                Incubacao: %s
                 Data de fundacao: %s
                 Membros: %s
                 Descricao: %s
                 """.formatted(
                 safe(s.getNome()),
                 safe(s.getArea()),
-                safe(String.valueOf(s.getStatus())),
+                safe(nomeIncubacao),
                 safe(String.valueOf(s.getDataFundacao())),
                 nomesPessoas,
                 safe(s.getDescricao())
@@ -248,7 +251,7 @@ public class DocumentoSemanticoMapper {
     public DocumentoSemantico fromServico(Servico s) {
 
         String prestadorNome = (s.getPrestadores() != null && !s.getPrestadores().isEmpty())
-                ? s.getPrestadores().stream().map(Pessoa::getNome).collect(Collectors.joining(", "))
+                ? s.getPrestadores().stream().map(Laboratorio::getNome).collect(Collectors.joining(", "))
                 : "Não especificado";
 
         String descricao = "Serviço na área de " + safe(s.getAreaAtuacao()) +
@@ -288,10 +291,11 @@ public class DocumentoSemanticoMapper {
         return (s == null || s.trim().isEmpty() || s.equals("null")) ? "" : s.trim();
     }
 
-    private String extrairNomesLinguagens(Collection<Linguagem> linguagens) {
+    private String extrairNomesLinguagens(Collection<String> linguagens) {
         if (linguagens == null || linguagens.isEmpty()) return "";
         return linguagens.stream()
-                .map(Linguagem::getNome)
+                .filter(l -> l != null && !l.isBlank())
+                .map(String::trim)
                 .collect(Collectors.joining(", "));
     }
 

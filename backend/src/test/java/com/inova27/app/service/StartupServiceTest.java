@@ -1,5 +1,6 @@
 package com.inova27.app.service;
 
+import com.inova27.app.exception.BusinessException;
 import com.inova27.app.exception.ConflitoException;
 import com.inova27.app.exception.ResourceNotFoundException;
 import com.inova27.app.dto.startup.StartupCreateDTO;
@@ -7,7 +8,9 @@ import com.inova27.app.dto.startup.StartupResponseDTO;
 import com.inova27.app.dto.startup.StartupUpdateDTO;
 import com.inova27.app.mapper.DocumentoSemanticoMapper;
 import com.inova27.app.model.AcaoAuditoria;
+import com.inova27.app.model.Incubacao;
 import com.inova27.app.model.Startup;
+import com.inova27.app.repository.IncubacaoRepository;
 import com.inova27.app.repository.PessoaRepository;
 import com.inova27.app.repository.StartupRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -33,6 +36,7 @@ class StartupServiceTest {
 
     @Mock private StartupRepository repository;
     @Mock private PessoaRepository pessoaRepository;
+    @Mock private IncubacaoRepository incubacaoRepository;
     @Mock private DocumentoSemanticoMapper mapper;
     @Mock private IndexadorSemanticoService indexador;
     @Mock private AuditoriaService auditoriaService;
@@ -41,6 +45,7 @@ class StartupServiceTest {
     private StartupService startupService;
 
     private Startup startupPadrao;
+    private Incubacao incubada;
 
     @BeforeEach
     void setUp() {
@@ -50,14 +55,23 @@ class StartupServiceTest {
         startupPadrao.setDescricao("Descrição");
         startupPadrao.setPessoas(new HashSet<>());
         startupPadrao.setFotos(new HashSet<>());
+
+        incubada = new Incubacao("Incubada");
+        incubada.setId(1L);
+        // lenient: vários testes falham antes de chegar na incubação
+        lenient().when(incubacaoRepository.findById(1L)).thenReturn(Optional.of(incubada));
     }
 
-    // StartupCreateDTO(nome, descricao, area, dataFundacao, site, email, telefone, logo, status, fotos, cnpj, instagram, pessoasIds)
+    // StartupCreateDTO(nome, descricao, area, dataFundacao, site, email, telefone, logo, incubacaoId, fotos, cnpj, instagram, pessoasIds)
     private StartupCreateDTO dtoCreate(String nome) {
-        return new StartupCreateDTO(nome, null, null, null, null, null, null, null, null, null, null, null, null);
+        return dtoCreate(nome, 1L);
     }
 
-    // StartupUpdateDTO(nome, descricao, area, dataFundacao, site, email, telefone, logo, status, fotos, cnpj, instagram, pessoasIds)
+    private StartupCreateDTO dtoCreate(String nome, Long incubacaoId) {
+        return new StartupCreateDTO(nome, null, null, null, null, null, null, null, incubacaoId, null, null, null, null);
+    }
+
+    // StartupUpdateDTO(nome, descricao, area, dataFundacao, site, email, telefone, logo, incubacaoId, fotos, cnpj, instagram, pessoasIds)
     private StartupUpdateDTO dtoUpdate(String nome) {
         return new StartupUpdateDTO(nome, null, null, null, null, null, null, null, null, null, null, null, null);
     }
@@ -67,7 +81,7 @@ class StartupServiceTest {
     class CnpjUnico {
 
         private StartupCreateDTO criarComCnpj(String cnpj) {
-            return new StartupCreateDTO("Startup Y", null, null, null, null, null, null, null, null, null, cnpj, null, null);
+            return new StartupCreateDTO("Startup Y", null, null, null, null, null, null, null, 1L, null, cnpj, null, null);
         }
 
         private StartupUpdateDTO atualizarCnpj(String cnpj) {
@@ -77,7 +91,7 @@ class StartupServiceTest {
         @Test
         @DisplayName("Cadastro com CNPJ já usado por outra startup: 409 (ConflitoException)")
         void cadastroComCnpjDuplicado() {
-            when(repository.existsByNome("Startup Y")).thenReturn(false);
+            when(repository.existsByNomeIgnoreCase("Startup Y")).thenReturn(false);
             when(repository.existsByCnpj("12ABC34501DE35")).thenReturn(true);
 
             // a máscara é removida no DTO: a checagem compara o valor normalizado
@@ -90,7 +104,7 @@ class StartupServiceTest {
         @Test
         @DisplayName("Cadastro com CNPJ novo grava o valor normalizado")
         void cadastroGravaNormalizado() {
-            when(repository.existsByNome("Startup Y")).thenReturn(false);
+            when(repository.existsByNomeIgnoreCase("Startup Y")).thenReturn(false);
             when(repository.existsByCnpj("12ABC34501DE35")).thenReturn(false);
             when(repository.save(any(Startup.class))).thenAnswer(i -> i.getArgument(0));
 
@@ -131,7 +145,7 @@ class StartupServiceTest {
         @Test
         @DisplayName("Deve criar startup com sucesso")
         void deveCriarStartupComSucesso() {
-            when(repository.existsByNome("Startup X")).thenReturn(false);
+            when(repository.existsByNomeIgnoreCase("Startup X")).thenReturn(false);
             when(repository.save(any(Startup.class))).thenReturn(startupPadrao);
             when(mapper.fromStartup(any())).thenReturn(null);
 
@@ -139,7 +153,7 @@ class StartupServiceTest {
 
             assertThat(resultado).isNotNull();
             verify(repository).save(any(Startup.class));
-            verify(indexador).indexar(any());
+            verify(indexador).agendarIndexacao(any());
             verify(auditoriaService).registrarLog(eq("Startup"), eq(1L), eq(AcaoAuditoria.CRIACAO), eq(1L), any());
         }
 
@@ -162,11 +176,46 @@ class StartupServiceTest {
         @Test
         @DisplayName("Deve lançar exceção quando nome já existe")
         void deveLancarExcecaoQuandoNomeJaExiste() {
-            when(repository.existsByNome("Startup X")).thenReturn(true);
+            when(repository.existsByNomeIgnoreCase("Startup X")).thenReturn(true);
 
             assertThatThrownBy(() -> startupService.criar(dtoCreate("Startup X"), 1L))
                     .isInstanceOf(IllegalArgumentException.class)
                     .hasMessage("Já existe uma startup cadastrada com este nome.");
+        }
+
+        @Test
+        @DisplayName("Grava a incubação escolhida e devolve id e nome na resposta")
+        void gravaIncubacao() {
+            when(repository.existsByNomeIgnoreCase("Startup X")).thenReturn(false);
+            when(repository.save(any(Startup.class))).thenAnswer(i -> i.getArgument(0));
+
+            StartupResponseDTO resultado = startupService.criar(dtoCreate("Startup X"), 1L);
+
+            assertThat(resultado.incubacaoId()).isEqualTo(1L);
+            assertThat(resultado.incubacao()).isEqualTo("Incubada");
+        }
+
+        @Test
+        @DisplayName("Sem incubação: 400 (BusinessException), nada é salvo")
+        void semIncubacao() {
+            when(repository.existsByNomeIgnoreCase("Startup X")).thenReturn(false);
+
+            assertThatThrownBy(() -> startupService.criar(dtoCreate("Startup X", null), 1L))
+                    .isInstanceOf(BusinessException.class)
+                    .hasMessage("A incubação é obrigatória.");
+            verify(repository, never()).save(any());
+        }
+
+        @Test
+        @DisplayName("Incubação inexistente: 400 (BusinessException), nada é salvo")
+        void incubacaoInexistente() {
+            when(repository.existsByNomeIgnoreCase("Startup X")).thenReturn(false);
+            when(incubacaoRepository.findById(99L)).thenReturn(Optional.empty());
+
+            assertThatThrownBy(() -> startupService.criar(dtoCreate("Startup X", 99L), 1L))
+                    .isInstanceOf(BusinessException.class)
+                    .hasMessage("Incubação não encontrada.");
+            verify(repository, never()).save(any());
         }
     }
 
@@ -236,7 +285,7 @@ class StartupServiceTest {
             StartupResponseDTO resultado = startupService.atualizar(1L, dto, 1L);
 
             assertThat(resultado).isNotNull();
-            verify(indexador).indexar(any());
+            verify(indexador).agendarIndexacao(any());
             verify(auditoriaService).registrarLog(eq("Startup"), eq(1L), eq(AcaoAuditoria.EDICAO), eq(1L), eq(dto));
         }
 
@@ -248,6 +297,50 @@ class StartupServiceTest {
             assertThatThrownBy(() -> startupService.atualizar(99L, dtoUpdate("Nome"), 1L))
                     .isInstanceOf(ResourceNotFoundException.class)
                     .hasMessageContaining("Startup não encontrada");
+        }
+
+        @Test
+        @DisplayName("Deve lançar exceção ao atualizar nome para um já existente em outra startup")
+        void deveLancarExcecaoAoAtualizarParaNomeDuplicado() {
+            when(repository.findById(1L)).thenReturn(Optional.of(startupPadrao));
+            when(repository.existsByNomeIgnoreCaseAndIdNot("Startup Existente", 1L)).thenReturn(true);
+
+            assertThatThrownBy(() -> startupService.atualizar(1L, dtoUpdate(" Startup Existente "), 1L))
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessage("Já existe uma startup cadastrada com este nome.");
+
+            verify(repository, never()).save(any());
+        }
+
+        @Test
+        @DisplayName("Deve permitir atualizar mantendo o próprio nome")
+        void devePermitirAtualizarMantendoProprioNome() {
+            when(repository.findById(1L)).thenReturn(Optional.of(startupPadrao));
+            when(repository.existsByNomeIgnoreCaseAndIdNot("Startup X", 1L)).thenReturn(false);
+            when(repository.save(any())).thenReturn(startupPadrao);
+
+            StartupResponseDTO resultado = startupService.atualizar(1L, dtoUpdate("Startup X"), 1L);
+
+            assertThat(resultado).isNotNull();
+            verify(repository).save(startupPadrao);
+        }
+
+        @Test
+        @DisplayName("Troca a incubação quando incubacaoId é enviado; sem ele, mantém a atual")
+        void trocaIncubacao() {
+            Incubacao associada = new Incubacao("Associada");
+            associada.setId(2L);
+            startupPadrao.setIncubacao(incubada);
+            when(repository.findById(1L)).thenReturn(Optional.of(startupPadrao));
+            when(incubacaoRepository.findById(2L)).thenReturn(Optional.of(associada));
+            when(repository.save(any())).thenAnswer(i -> i.getArgument(0));
+
+            startupService.atualizar(1L, dtoUpdate(null), 1L);
+            assertThat(startupPadrao.getIncubacao()).isSameAs(incubada);
+
+            StartupUpdateDTO trocar = new StartupUpdateDTO(null, null, null, null, null, null, null, null, 2L, null, null, null, null);
+            StartupResponseDTO resultado = startupService.atualizar(1L, trocar, 1L);
+            assertThat(resultado.incubacao()).isEqualTo("Associada");
         }
     }
 

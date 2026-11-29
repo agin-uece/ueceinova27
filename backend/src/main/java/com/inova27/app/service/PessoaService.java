@@ -107,7 +107,7 @@ public class PessoaService {
 
         if (salva.getStatus() == StatusValidacao.APROVADO) {
             var doc = mapper.fromPessoa(salva);
-            indexador.indexar(doc);
+            indexador.agendarIndexacao(doc);
         }
 
         PessoaResponseDTO responseDTO = toResponseDTO(salva);
@@ -182,9 +182,9 @@ public class PessoaService {
 
         if (aprovado) {
             pessoa.setStatus(StatusValidacao.APROVADO);
-            var doc = mapper.fromPessoa(pessoa);
-            indexador.indexar(doc);
             repository.save(pessoa);
+            var doc = mapper.fromPessoa(pessoa);
+            indexador.agendarIndexacao(doc);
         } else {
             pessoa.setStatus(StatusValidacao.REJEITADO);
             repository.save(pessoa);
@@ -259,7 +259,7 @@ public class PessoaService {
         Pessoa updated = repository.save(pessoa);
 
         var doc = mapper.fromPessoa(updated);
-        indexador.indexar(doc);
+        indexador.agendarIndexacao(doc);
 
         auditoriaService.registrarLog(ENTIDADE_PESSOA, updated.getId(), AcaoAuditoria.EDICAO, usuario.getId(), dto);
 
@@ -329,17 +329,13 @@ public class PessoaService {
                 pessoa.getStartups().stream().map(Startup::getNome).collect(Collectors.toSet()) :
                 new HashSet<>();
 
-        Set<String> nomesServicos = pessoa.getServicos() != null ?
-                pessoa.getServicos().stream().map(Servico::getAreaAtuacao).collect(Collectors.toSet()) :
-                new HashSet<>();
-
         return new PessoaResponseDTO(
                 pessoa.getId(), pessoa.getNome(), pessoa.getEmail(), pessoa.getTelefone(),
                 pessoa.getAreaPesquisa(), pessoa.getTitulacao(), pessoa.getInstituicao(),
                 pessoa.getPapel(), pessoa.getSite(), pessoa.getLattesURL(), pessoa.getLinkD(),
                 pessoa.getCurso(), pessoa.getDescricao(), pessoa.getAnoFormacao(), pessoa.getUrlFoto(),
                 nomeLaboratorio, nomesProtecoes, nomesStartups, pessoa.getMatricula(),
-                nomesServicos, pessoa.getUserInclusaoId()
+                pessoa.getUserInclusaoId()
         );
     }
 
@@ -416,14 +412,6 @@ public class PessoaService {
         repository.save(pessoa);
         Long auditUserId = (usuario != null) ? usuario.getId() : null;
         auditoriaService.registrarLog(ENTIDADE_PESSOA, pessoaId, AcaoAuditoria.VINCULO, auditUserId, "Proteção ID " + protecaoId + " vinculada à pessoa.");
-    }
-
-    @Transactional(readOnly = true)
-    public List<PessoaResponseDTO> listarAprovadosComServicos() {
-        return repository.findByStatusAndServicosIsNotEmpty(StatusValidacao.APROVADO)
-                .stream()
-                .map(this::toResponseDTO)
-                .toList();
     }
 
     @Transactional

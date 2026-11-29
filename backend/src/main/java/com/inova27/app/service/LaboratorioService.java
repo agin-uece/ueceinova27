@@ -30,6 +30,7 @@ public class LaboratorioService {
     // 🔥 CONSTANTES CRIADAS PARA RESOLVER OS AVISOS DO SONARQUBE
     private static final String ENTIDADE_LABORATORIO = "Laboratorio";
     private static final String MSG_LABORATORIO_NAO_ENCONTRADO = "Laboratório não encontrado";
+    private static final String MSG_NOME_EM_USO = "Já existe um laboratório com esse nome";
 
     private final LaboratorioRepository repository;
     private final DocumentoSemanticoMapper mapper;
@@ -44,9 +45,9 @@ public class LaboratorioService {
 
         if (aprovado) {
             lab.setStatus(StatusValidacao.APROVADO);
-            var doc = mapper.fromLaboratorio(lab);
-            indexador.indexar(doc);
             repository.save(lab);
+            var doc = mapper.fromLaboratorio(lab);
+            indexador.agendarIndexacao(doc);
         } else {
             lab.setStatus(StatusValidacao.REJEITADO);
             repository.save(lab);
@@ -87,10 +88,11 @@ public class LaboratorioService {
     @Transactional
     public LaboratorioResponseDTO criar(LaboratorioCreateDTO dto, Usuario usuario) {
         if (dto.nome() == null || dto.nome().isBlank()) throw new IllegalArgumentException("Nome é obrigatório");
-        if (repository.existsByNome(dto.nome())) throw new IllegalArgumentException("Já existe um laboratório com esse nome");
+        String nomeNormalizado = dto.nome().trim();
+        if (repository.existsByNomeIgnoreCase(nomeNormalizado)) throw new IllegalArgumentException(MSG_NOME_EM_USO);
 
         Laboratorio lab = new Laboratorio();
-        lab.setNome(dto.nome());
+        lab.setNome(nomeNormalizado);
         lab.setDescricao(dto.descricao());
         lab.setCoordenacao(dto.coordenacao());
         lab.setArea(dto.area());
@@ -98,7 +100,8 @@ public class LaboratorioService {
         lab.setSite(dto.site());
         lab.setTelefone(dto.telefone());
         if (dto.naturezas() != null) lab.setNaturezas(new HashSet<>(dto.naturezas()));
-        lab.setVinculado(dto.vinculado());
+        lab.setCurso(dto.curso());
+        lab.setCentro(dto.centro());
         lab.setHorarioAbertura(dto.horarioAbertura());
         lab.setHorarioFechamento(dto.horarioFechamento());
         lab.setUrlFoto(dto.urlFoto());
@@ -130,7 +133,7 @@ public class LaboratorioService {
 
         if (salvo.getStatus() == StatusValidacao.APROVADO) {
             var doc = mapper.fromLaboratorio(salvo);
-            indexador.indexar(doc);
+            indexador.agendarIndexacao(doc);
         }
 
         LaboratorioResponseDTO responseDTO = toResponse(salvo);
@@ -169,6 +172,11 @@ public class LaboratorioService {
             throw new UnauthorizedActionException("Você não tem permissão para atualizar este laboratório.");
         }
 
+        if (dto.nome() != null && !dto.nome().isBlank()
+                && repository.existsByNomeIgnoreCaseAndIdNot(dto.nome().trim(), id)) {
+            throw new IllegalArgumentException(MSG_NOME_EM_USO);
+        }
+
         if (!isAdmin) {
             solicitacaoService.registrarSolicitacao(
                     TipoEntidade.LABORATORIO,
@@ -187,7 +195,7 @@ public class LaboratorioService {
 
         if (atualizado.getStatus() == StatusValidacao.APROVADO) {
             var doc = mapper.fromLaboratorio(atualizado);
-            indexador.indexar(doc);
+            indexador.agendarIndexacao(doc);
         }
 
         auditoriaService.registrarLog(ENTIDADE_LABORATORIO, atualizado.getId(), AcaoAuditoria.EDICAO, usuario.getId(), dto);
@@ -203,11 +211,12 @@ public class LaboratorioService {
 
     // 🔥 DIVISÃO 1: Apenas os atributos de texto básicos
     private void aplicarTextosBasicos(Laboratorio lab, LaboratorioUpdateDTO dto) {
-        if (dto.nome() != null && !dto.nome().isBlank()) lab.setNome(dto.nome());
+        if (dto.nome() != null && !dto.nome().isBlank()) lab.setNome(dto.nome().trim());
         if (dto.descricao() != null) lab.setDescricao(dto.descricao());
         if (dto.coordenacao() != null) lab.setCoordenacao(dto.coordenacao());
         if (dto.area() != null) lab.setArea(dto.area());
-        if (dto.vinculado() != null) lab.setVinculado(dto.vinculado());
+        if (dto.curso() != null) lab.setCurso(dto.curso());
+        if (dto.centro() != null) lab.setCentro(dto.centro());
         if (dto.horarioAbertura() != null) lab.setHorarioAbertura(dto.horarioAbertura());
         if (dto.horarioFechamento() != null) lab.setHorarioFechamento(dto.horarioFechamento());
         if (dto.urlFoto() != null) lab.setUrlFoto(dto.urlFoto());
@@ -289,7 +298,7 @@ public class LaboratorioService {
 
         return new LaboratorioResponseDTO(
                 lab.getId(), lab.getNome(), lab.getDescricao(), lab.getCoordenacao(), lab.getArea(),
-                lab.getEmail(), lab.getSite(), lab.getTelefone(), lab.getNaturezas(), lab.getVinculado(),
+                lab.getEmail(), lab.getSite(), lab.getTelefone(), lab.getNaturezas(), lab.getCurso(), lab.getCentro(),
                 lab.getHorarioAbertura(), lab.getHorarioFechamento(), lab.getUrlFoto(), lab.getLocalizacao(),
                 lab.getParcerias(), lab.getInfraestrutura(), lab.getTags(), nomesPessoas, lab.getUserInclusaoId(),
                 lab.getInstagram(),lab.getResolucao(),lab.getQtdPessoas(),lab.getQtdMestrando(),lab.getQtdDoutorandos(),lab.getQtdPosDoc()

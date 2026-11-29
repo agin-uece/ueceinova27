@@ -8,9 +8,7 @@ import com.inova27.app.exception.JogoNaoEncontradoException;
 import com.inova27.app.exception.PermissaoNegadaException;
 import com.inova27.app.mapper.DocumentoSemanticoMapper;
 import com.inova27.app.model.*;
-import com.inova27.app.repository.EngineRepository;
 import com.inova27.app.repository.JogoRepository;
-import com.inova27.app.repository.LinguagemRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -27,6 +25,7 @@ import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -41,8 +40,6 @@ class JogoServiceTest {
     @Mock private JogoRepository repository;
     @Mock private DocumentoSemanticoMapper mapper;
     @Mock private IndexadorSemanticoService indexador;
-    @Mock private EngineRepository engineRepository;
-    @Mock private LinguagemRepository linguagemRepository;
     @Mock private AuditoriaService auditoriaService;
     @Mock private SolicitacaoAlteracaoService solicitacaoService;
 
@@ -82,7 +79,7 @@ class JogoServiceTest {
         void deveCriarPendenteSeUsuarioComum() {
             JogoCreateDTO dto = new JogoCreateDTO("Novo Jogo", "Desc", null, null, null, null, null, null, null, null, null, null, null, null, null);
 
-            when(repository.existsByNome("Novo Jogo")).thenReturn(false);
+            when(repository.existsByNomeIgnoreCase("Novo Jogo")).thenReturn(false);
             when(repository.save(any(Jogo.class))).thenAnswer(i -> {
                 Jogo j = i.getArgument(0);
                 j.setId(11L);
@@ -93,7 +90,7 @@ class JogoServiceTest {
 
             assertThat(resultado.status()).isEqualTo(StatusValidacao.PENDENTE);
             verify(solicitacaoService).enviarEmailNotificacaoCriacao(TipoEntidade.JOGO, "Novo Jogo");
-            verify(indexador, never()).indexar(any()); // Pendente não vai pro motor de busca
+            verify(indexador, never()).agendarIndexacao(any()); // Pendente não vai pro motor de busca
             verify(auditoriaService).registrarLog(eq("Jogo"), eq(11L), eq(AcaoAuditoria.CRIACAO), eq(2L), any());
         }
 
@@ -102,7 +99,7 @@ class JogoServiceTest {
         void deveCriarAprovadoSeAdmin() {
             JogoCreateDTO dto = new JogoCreateDTO("Super Jogo", "Desc", null, null, null, null, null, null, null, null, null, null, null, null, null);
 
-            when(repository.existsByNome("Super Jogo")).thenReturn(false);
+            when(repository.existsByNomeIgnoreCase("Super Jogo")).thenReturn(false);
             when(repository.save(any(Jogo.class))).thenAnswer(i -> {
                 Jogo j = i.getArgument(0);
                 j.setId(12L);
@@ -114,17 +111,39 @@ class JogoServiceTest {
             assertThat(resultado.status()).isEqualTo(StatusValidacao.APROVADO);
             verify(solicitacaoService, never()).enviarEmailNotificacaoCriacao(any(), any());
             verify(mapper).fromJogo(any(Jogo.class));
-            verify(indexador).indexar(any());
+            verify(indexador).agendarIndexacao(any());
         }
 
         @Test
         @DisplayName("Deve lançar JogoJaExisteException quando nome já existe")
         void deveLancarExcecaoSeNomeJaExiste() {
             JogoCreateDTO dto = new JogoCreateDTO("Tetris", null, null, null, null, null, null, null, null, null, null, null, null, null, null);
-            when(repository.existsByNome("Tetris")).thenReturn(true);
+            when(repository.existsByNomeIgnoreCase("Tetris")).thenReturn(true);
 
             assertThatThrownBy(() -> jogoService.criar(dto, admin))
                     .isInstanceOf(JogoJaExisteException.class);
+        }
+
+        @Test
+        @DisplayName("Deve salvar engine e linguagens como Strings normalizadas")
+        void deveSalvarEngineELinguagensComoStrings() {
+            JogoCreateDTO dto = new JogoCreateDTO(
+                    "Jogo Godot", "Desc", null, null, null, null, null,
+                    "  Godot  ", Set.of(" GDScript ", "C#", "   "),
+                    null, null, null, null, null, null
+            );
+
+            when(repository.existsByNomeIgnoreCase("Jogo Godot")).thenReturn(false);
+            when(repository.save(any(Jogo.class))).thenAnswer(i -> {
+                Jogo j = i.getArgument(0);
+                j.setId(15L);
+                return j;
+            });
+
+            JogoResponseDTO resultado = jogoService.criar(dto, admin);
+
+            assertThat(resultado.engine()).isEqualTo("Godot");
+            assertThat(resultado.linguagens()).containsExactlyInAnyOrder("GDScript", "C#");
         }
     }
 
@@ -144,7 +163,7 @@ class JogoServiceTest {
 
             assertThat(jogoPadrao.getStatus()).isEqualTo(StatusValidacao.APROVADO);
             verify(repository).save(jogoPadrao);
-            verify(indexador).indexar(any());
+            verify(indexador).agendarIndexacao(any());
             verify(auditoriaService).registrarLog(eq("Jogo"), eq(10L), eq(AcaoAuditoria.VALIDACAO), eq(1L), contains("APROVADO"));
         }
 
@@ -157,7 +176,7 @@ class JogoServiceTest {
 
             assertThat(jogoPadrao.getStatus()).isEqualTo(StatusValidacao.REJEITADO);
             verify(repository).save(jogoPadrao);
-            verify(indexador, never()).indexar(any());
+            verify(indexador, never()).agendarIndexacao(any());
             verify(indexador).removerIndex("jogos", 10L); // se já estava na busca, sai
             verify(auditoriaService).registrarLog(eq("Jogo"), eq(10L), eq(AcaoAuditoria.VALIDACAO), eq(1L), contains("REJEITADO"));
         }
@@ -186,7 +205,11 @@ class JogoServiceTest {
         @Test
         @DisplayName("Deve atualizar diretamente se usuário for admin")
         void deveAtualizarDiretamenteSeAdmin() {
-            JogoUpdateDTO dto = new JogoUpdateDTO("Nome Editado Admin", null, null, null, null, null, null, null, null, null, null, null, null, null, null);
+            JogoUpdateDTO dto = new JogoUpdateDTO(
+                    "Nome Editado Admin", null, null, null, null, null, null,
+                    "Unity", Set.of("C#", "HLSL"),
+                    null, null, null, null, null, null
+            );
             jogoPadrao.setStatus(StatusValidacao.APROVADO); // Para testar re-indexação
 
             when(repository.findById(10L)).thenReturn(Optional.of(jogoPadrao));
@@ -195,8 +218,10 @@ class JogoServiceTest {
             JogoResponseDTO resultado = jogoService.atualizar(10L, dto, admin);
 
             assertThat(resultado.nome()).isEqualTo("Nome Editado Admin");
+            assertThat(resultado.engine()).isEqualTo("Unity");
+            assertThat(resultado.linguagens()).containsExactlyInAnyOrder("C#", "HLSL");
             verify(repository).save(jogoPadrao);
-            verify(indexador).indexar(any());
+            verify(indexador).agendarIndexacao(any());
             verify(auditoriaService).registrarLog(eq("Jogo"), eq(10L), eq(AcaoAuditoria.EDICAO), eq(1L), eq(dto));
         }
 
@@ -212,6 +237,32 @@ class JogoServiceTest {
 
             assertThatThrownBy(() -> jogoService.atualizar(10L, dto, outroUsuario))
                     .isInstanceOf(PermissaoNegadaException.class);
+        }
+
+        @Test
+        @DisplayName("Deve lançar JogoJaExisteException ao atualizar para nome de outro jogo (Admin)")
+        void deveLancarExcecaoAoAtualizarParaNomeDuplicadoAdmin() {
+            JogoUpdateDTO dto = new JogoUpdateDTO(" Tetris ", null, null, null, null, null, null, null, null, null, null, null, null, null, null);
+            when(repository.findById(10L)).thenReturn(Optional.of(jogoPadrao));
+            when(repository.existsByNomeIgnoreCaseAndIdNot("Tetris", 10L)).thenReturn(true);
+
+            assertThatThrownBy(() -> jogoService.atualizar(10L, dto, admin))
+                    .isInstanceOf(JogoJaExisteException.class);
+
+            verify(repository, never()).save(any());
+        }
+
+        @Test
+        @DisplayName("Deve lançar JogoJaExisteException ao solicitar edição com nome de outro jogo (Owner)")
+        void deveLancarExcecaoAoSolicitarEdicaoComNomeDuplicado() {
+            JogoUpdateDTO dto = new JogoUpdateDTO("Tetris", null, null, null, null, null, null, null, null, null, null, null, null, null, null);
+            when(repository.findById(10L)).thenReturn(Optional.of(jogoPadrao));
+            when(repository.existsByNomeIgnoreCaseAndIdNot("Tetris", 10L)).thenReturn(true);
+
+            assertThatThrownBy(() -> jogoService.atualizar(10L, dto, professor))
+                    .isInstanceOf(JogoJaExisteException.class);
+
+            verify(solicitacaoService, never()).registrarSolicitacao(any(), any(), any(), any(), any());
         }
     }
 
