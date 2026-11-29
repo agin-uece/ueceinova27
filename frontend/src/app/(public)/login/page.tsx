@@ -1,5 +1,6 @@
 "use client";
 
+
 import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -70,6 +71,13 @@ export default function LoginPage() {
             setTimeout(() => registerCodeInputRef.current?.focus(), 50);
         }
     }, [registerCodeModalOpen]);
+
+    // Redirecionado pelo apiFetch/layout quando o token JWT expirou
+    useEffect(() => {
+        if (new URLSearchParams(window.location.search).get("sessao") === "expirada") {
+            setError("Sua sessão expirou. Faça login novamente.");
+        }
+    }, []);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });

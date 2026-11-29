@@ -96,7 +96,7 @@ export default function ContatoPage() {
                         Fale com a AGIN
                     </h2>
                     <p className="text-gray-500 text-lg max-w-2xl">
-                        Tem alguma dúvida sobre o ecossistema Inova27, quer propor uma parceria ou precisa de suporte? Estamos à disposição.
+                        Tem alguma dúvida sobre o ecossistema Inova UECE, quer propor uma parceria ou precisa de suporte? Estamos à disposição.
                     </p>
                     {/* Divisor */}
                     <div className="h-px w-full max-w-4xl bg-gray-200 mt-10" />

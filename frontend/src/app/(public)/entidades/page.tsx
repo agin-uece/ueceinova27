@@ -21,7 +21,7 @@ export default async function EntidadeDetailsPage({ searchParams }: { searchPara
     if (!entidade || !id) return null;
 
     const data = await getDetalhes(entidade, id);
-    if (!data) return <div className="p-20 text-center font-bold text-red-500 uppercase tracking-widest">Item não encontrado no Inova27.</div>;
+    if (!data) return <div className="p-20 text-center font-bold text-red-500 uppercase tracking-widest">Item não encontrado no Inova UECE.</div>;
 
     // Busca específica para nome de jogo em Proteções
     let nomeJogoVinculado = null;
@@ -88,7 +88,7 @@ export default async function EntidadeDetailsPage({ searchParams }: { searchPara
                         <div>
                             <h1 className="text-3xl md:text-5xl font-black text-gray-900 tracking-tighter mb-2 italic uppercase">{nome}</h1>
                             <p className="text-sm font-bold text-gray-400 uppercase tracking-widest">
-                                {data.instituicao || data.area || data.genero || data.areaAtuacao || "Projeto Inova27"}
+                                {data.instituicao || data.area || data.genero || data.areaAtuacao || "Projeto Inova UECE"}
                             </p>
                         </div>
                     </div>

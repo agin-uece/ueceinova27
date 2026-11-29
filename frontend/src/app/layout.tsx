@@ -6,7 +6,7 @@ import { MfaProvider } from "@/components/providers/MfaProvider";
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: 'Inova 27º - Agência de Inovação da UECE',
+  title: 'Inova UECE - Agência de Inovação da UECE',
   description: 'Portal de tecnologias e laboratórios da Universidade Estadual do Ceará.',
 };
 
