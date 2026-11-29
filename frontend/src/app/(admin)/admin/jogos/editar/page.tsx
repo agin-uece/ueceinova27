@@ -1,5 +1,7 @@
 "use client";
 
+import { apiFetch } from "@/lib/api";
+
 import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, Gamepad2, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
@@ -38,7 +40,11 @@ function EditarJogoForm() {
                     headers.append("Authorization", `Bearer ${token}`);
                 }
 
-                const resJogo = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/jogos/${jogoId}`, { headers });
+                const [resJogo, resLinguagens, resEngines] = await Promise.all([
+                    apiFetch(`${process.env.NEXT_PUBLIC_API_URL}/jogos/${jogoId}`, { headers }),
+                    fetch(`${process.env.NEXT_PUBLIC_API_URL}/linguagens`),
+                    fetch(`${process.env.NEXT_PUBLIC_API_URL}/engines`)
+                ]);
 
                 if (resJogo.ok) {
                     const dadosJogo = await resJogo.json();
@@ -68,7 +74,8 @@ function EditarJogoForm() {
 
         const result = await execute((pin?: string) => {
             const token = localStorage.getItem("userToken");
-            return fetch(`${process.env.NEXT_PUBLIC_API_URL}/jogos/${jogoId}`, {
+            const payload = { ...formData, engineId: formData.engineId ? Number(formData.engineId) : null };
+            return apiFetch(`${process.env.NEXT_PUBLIC_API_URL}/jogos/${jogoId}`, {
                 method: "PUT",
                 headers: {
                     "Content-Type": "application/json",

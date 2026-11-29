@@ -20,6 +20,8 @@ import {
 import Image from 'next/image';
 import { useRouter, usePathname } from 'next/navigation';
 import type { LucideIcon } from 'lucide-react';
+import { clearSession, encerrarSessaoExpirada, isTokenExpired } from '@/lib/auth';
+
 
 const inter = Inter({ subsets: ['latin'] });
 
@@ -92,6 +94,12 @@ export default function AdminRootLayout({
     const token = localStorage.getItem("userToken");
     const userDataStr = localStorage.getItem("userData");
 
+    // Sessão expirada (token JWT vale 2h): desloga e volta para o login
+    if (token && isTokenExpired(token)) {
+      encerrarSessaoExpirada();
+      return;
+    }
+
     setHasToken(!!token);
 
     if (userDataStr) {
@@ -103,11 +111,10 @@ export default function AdminRootLayout({
         console.error("Erro ao ler userData", e);
       }
     }
-  }, []);
+  }, [pathname]);
 
   const handleLogout = () => {
-    localStorage.removeItem("userToken");
-    localStorage.removeItem("userData");
+    clearSession();
     router.push("/");
   };
 
