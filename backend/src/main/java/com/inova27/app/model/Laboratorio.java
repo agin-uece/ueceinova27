@@ -27,25 +27,25 @@ public class Laboratorio {
     @Column(nullable = false)
     private boolean ativo = true;
 
-    @Column(nullable = false, length = 150)
+    @Column(nullable = false, length = 255)
     private String nome;//CRIAR//OK//EDITAR//
 
-    @Column(length = 1000)
+    @Column(columnDefinition = "TEXT")
     private String descricao;//CRIAR//OK//EDITAR//
 
-    @Column(length = 150)
+    @Column(length = 255)
     private String coordenacao;//CRIAR//OK//EDITAR//
 
-    @Column(length = 100)
+    @Column(length = 255)
     private String area;//CRIAR//OK//EDITAR//
 
     @Column(length = 150)
     private String email;//CRIAR//OK//EDITAR//
 
-    @Column(length = 200)
+    @Column(length = 255)
     private String site;//CRIAR//OK//EDITAR//
 
-    @Column(length = 20)
+    @Column(length = 100)
     private String telefone;//CRIAR//OK//EDITAR//
 
     @ElementCollection(targetClass = NaturezaLaboratorio.class)
@@ -55,10 +55,10 @@ public class Laboratorio {
     private Set<NaturezaLaboratorio> naturezas = new HashSet<>();//CRIAR//OK//EDITAR//
 
     // Antes era um único campo "vinculado" (curso/centro); o valor antigo foi migrado para "centro"
-    @Column(length = 150)
+    @Column(length = 255)
     private String curso;
 
-    @Column(length = 150)
+    @Column(length = 255)
     private String centro;
 
     private LocalTime horarioAbertura;//CRIAR//OK//EDITAR//
@@ -67,12 +67,13 @@ public class Laboratorio {
 
     private String urlFoto;//CRIAR//OK//EDITAR//
 
+    @Column(columnDefinition = "TEXT")
     private String localizacao;//CRIAR//OK//EDITAR//
 
-    @Column(length = 500)
+    @Column(columnDefinition = "TEXT")
     private String parcerias;//CRIAR//OK//EDITAR//
 
-    @Column(length = 1000)
+    @Column(columnDefinition = "TEXT")
     private String infraestrutura;//CRIAR//OK//EDITAR//
 
     private Long userInclusaoId;//CRIAR//OK//EDITAR//

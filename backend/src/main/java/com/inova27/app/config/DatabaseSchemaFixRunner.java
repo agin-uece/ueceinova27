@@ -4,11 +4,13 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.core.annotation.Order;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
 @Slf4j
 @Component
+@Order(0)
 @RequiredArgsConstructor
 public class DatabaseSchemaFixRunner implements ApplicationRunner {
 
@@ -28,6 +30,17 @@ public class DatabaseSchemaFixRunner implements ApplicationRunner {
         try {
             jdbcTemplate.execute("""
                 ALTER TABLE IF EXISTS laboratorios
+                    ALTER COLUMN nome TYPE VARCHAR(255),
+                    ALTER COLUMN descricao TYPE TEXT,
+                    ALTER COLUMN coordenacao TYPE VARCHAR(255),
+                    ALTER COLUMN area TYPE VARCHAR(255),
+                    ALTER COLUMN site TYPE VARCHAR(255),
+                    ALTER COLUMN telefone TYPE VARCHAR(100),
+                    ALTER COLUMN curso TYPE VARCHAR(255),
+                    ALTER COLUMN centro TYPE VARCHAR(255),
+                    ALTER COLUMN localizacao TYPE TEXT,
+                    ALTER COLUMN parcerias TYPE TEXT,
+                    ALTER COLUMN infraestrutura TYPE TEXT,
                     ALTER COLUMN horario_abertura TYPE TIME USING horario_abertura::TIME,
                     ALTER COLUMN horario_fechamento TYPE TIME USING horario_fechamento::TIME;
             """);
