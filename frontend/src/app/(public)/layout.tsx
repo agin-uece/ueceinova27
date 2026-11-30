@@ -1,5 +1,6 @@
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
+import { BackgroundDecor } from '@/components/layout/BackgroundDecor';
 
 export default function PublicLayout({
   children,
@@ -7,10 +8,11 @@ export default function PublicLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <div className="bg-gray-100 pt-16 flex flex-col min-h-screen w-full">
+    <div className="bg-slate-50 pt-16 flex flex-col min-h-screen w-full">
       <Header />
+      <BackgroundDecor />
       
-      <main className="flex-grow">
+      <main className="relative z-10 flex-grow">
         {children}
       </main>
       

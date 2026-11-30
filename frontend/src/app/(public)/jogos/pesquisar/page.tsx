@@ -188,8 +188,8 @@ export default function PesquisarJogosPage() {
     };
 
     return (
-        <main className="min-h-screen bg-[#F8FAFC]">
-            <header className="bg-white border-b border-gray-300 relative z-30 shadow-sm">
+        <main className="min-h-screen bg-transparent">
+            <header className="bg-white/80 backdrop-blur-xl border-b border-gray-200/80 relative z-30">
                 <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
                     <div className="flex items-center gap-4">
                         <Link href="/gestao/conteudo" className="p-2 hover:bg-gray-100 rounded-full text-gray-500 transition-colors">
@@ -199,7 +199,7 @@ export default function PesquisarJogosPage() {
                             <div className={`p-2 rounded-lg transition-colors ${adminStatusFilter ? "bg-red-100 text-red-600" : isViewingMyGames ? "bg-purple-100 text-purple-600" : "bg-modulo-jogos-bg text-modulo-jogos"}`}>
                                 {adminStatusFilter ? <ShieldCheck size={24} /> : <Gamepad2 size={24} />}
                             </div>
-                            <h1 className="text-xl font-black text-gray-900 tracking-tight italic uppercase hidden sm:block">
+                            <h1 className="text-xl font-semibold text-gray-900 tracking-tight hidden sm:block">
                                 {adminStatusFilter ? "Gestão Admin" : isViewingMyGames ? "Meus Jogos" : "Explorar Acervo"}
                             </h1>
                         </div>
@@ -210,7 +210,7 @@ export default function PesquisarJogosPage() {
                             <div className="flex items-center gap-3">
                                 <button
                                     onClick={() => isViewingMyGames ? handleBuscar(0) : handleMeusJogos(0)}
-                                    className={`flex items-center gap-2 px-6 py-2.5 rounded-full font-black text-xs uppercase tracking-widest transition-all border ${isViewingMyGames ? "bg-purple-600 border-purple-600 text-white" : "bg-white border-gray-200 text-gray-600 hover:text-purple-500"}`}
+                                    className={`flex items-center gap-2 px-6 py-2.5 rounded-full font-medium text-[11px] uppercase tracking-widest transition-all border ${isViewingMyGames ? "bg-purple-600 border-purple-600 text-white" : "bg-white border-gray-200 text-gray-600 hover:text-purple-500"}`}
                                 >
                                     <User size={14} /> <span className="hidden sm:inline">Meus Jogos</span>
                                 </button>
@@ -218,7 +218,7 @@ export default function PesquisarJogosPage() {
                                     <div className="relative border-l border-gray-200 pl-3">
                                         <button
                                             onClick={() => setIsAdminDropdownOpen(!isAdminDropdownOpen)}
-                                            className={`flex items-center gap-2 px-6 py-2.5 rounded-full font-black text-xs uppercase tracking-widest transition-all border outline-none ${adminStatusFilter ? "bg-red-500 border-red-500 text-white" : "bg-white border-gray-200 text-gray-600"}`}
+                                            className={`flex items-center gap-2 px-6 py-2.5 rounded-full font-medium text-[11px] uppercase tracking-widest transition-all border outline-none ${adminStatusFilter ? "bg-red-500 border-red-500 text-white" : "bg-white border-gray-200 text-gray-600"}`}
                                         >
                                             <ShieldCheck size={14} />
                                             <span className="hidden sm:inline">{adminStatusFilter || "Admin"}</span>
@@ -228,7 +228,7 @@ export default function PesquisarJogosPage() {
                                             <div className="absolute right-0 top-full mt-2 w-48 bg-white border rounded-2xl shadow-xl overflow-hidden z-50 flex flex-col py-2">
                                                 <button
                                                     onClick={() => { setAdminStatusFilter(""); handleBuscar(0); setIsAdminDropdownOpen(false); }}
-                                                    className="px-5 py-3 text-left text-[10px] font-black text-gray-400 uppercase tracking-widest hover:bg-gray-50 transition-colors"
+                                                    className="px-5 py-3 text-left text-[10px] font-medium text-gray-500 uppercase tracking-[0.16em] hover:bg-gray-50 transition-colors"
                                                 >
                                                     Limpar Filtro
                                                 </button>

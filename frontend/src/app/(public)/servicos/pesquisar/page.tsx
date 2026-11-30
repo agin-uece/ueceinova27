@@ -154,9 +154,9 @@ export default function PesquisarServicosPage() {
     };
 
     return (
-        <main className="min-h-screen bg-[#F8FAFC]">
+        <main className="min-h-screen bg-transparent">
             {/* HEADER */}
-            <header className="bg-white border-b border-gray-300 relative z-30 shadow-sm">
+            <header className="bg-white/80 backdrop-blur-xl border-b border-gray-200/80 relative z-30">
                 <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
                     <div className="flex items-center gap-4">
                         <Link href="/gestao/conteudo" className="p-2 hover:bg-gray-100 rounded-full text-gray-500 transition-colors">
@@ -166,7 +166,7 @@ export default function PesquisarServicosPage() {
                             <div className="p-2 bg-modulo-servicos-bg text-modulo-servicos rounded-lg">
                                 <Wrench size={24} />
                             </div>
-                            <h1 className="text-xl font-black text-gray-900 tracking-tight italic uppercase hidden sm:block">
+                            <h1 className="text-xl font-semibold text-gray-900 tracking-tight hidden sm:block">
                                 Catálogo de Serviços
                             </h1>
                         </div>

@@ -12,7 +12,7 @@ export function ServicoCard({ servico, userRole, onDelete }: ServicoCardProps) {
     const defaultImage = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRO1HxPlq-7dE9Qk7GSDm7CvcVHhtgaS1c5pw&s";
 
     return (
-        <div className="bg-white rounded-[32px] border-2 border-gray-250 overflow-hidden hover:shadow-2xl hover:-translate-y-2 transition-all group flex flex-col shadow-sm p-6">
+        <div className="bg-white rounded-2xl border border-gray-200/80 overflow-hidden hover:border-gray-300 hover:shadow-[0_24px_60px_-28px_rgba(88,28,135,0.35)] hover:-translate-y-1 transition-all duration-300 group flex flex-col p-6">
             <Link href={`/entidades?tipo=servicos&id=${servico.id}`} className="flex flex-col flex-1">
                 <div className="flex items-start gap-4 mb-4">
                     <div className="w-16 h-16 shrink-0 rounded-2xl overflow-hidden bg-gray-50 border border-gray-100">
@@ -25,12 +25,12 @@ export function ServicoCard({ servico, userRole, onDelete }: ServicoCardProps) {
                     </div>
 
                     <div className="flex-1">
-                        <div className="inline-block bg-teal-50 text-teal-600 px-2 py-1 rounded-lg text-[9px] font-black uppercase tracking-tighter mb-2">
+                        <div className="inline-block bg-teal-50 text-teal-600 px-2 py-1 rounded-lg text-[9px] font-medium uppercase tracking-[0.14em] mb-2">
                             {servico.areaAtuacao || "Geral"}
                         </div>
                         <div className="flex items-start gap-2 mb-1">
                             <Users size={16} className="text-teal-500 shrink-0" />
-                            <h3 className="text-md font-black text-gray-900 group-hover:text-teal-600 transition-colors line-clamp-2 leading-tight">
+                            <h3 className="text-base font-semibold tracking-tight text-gray-900 group-hover:text-teal-600 transition-colors line-clamp-2 leading-tight">
                                 {servico.prestadoresNomes?.length > 0
                                     ? servico.prestadoresNomes.join(", ")
                                     : "Nenhum prestador vinculado"}

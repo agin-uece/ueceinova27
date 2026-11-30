@@ -79,7 +79,7 @@ export default function CadastrarStartupPage() {
     }, [showSuccessModal, countdown, router]);
 
     return (
-        <main className="min-h-screen bg-slate-50 pb-20 relative">
+        <main className="min-h-screen bg-transparent pb-20 relative">
             {/* MODAL DE SUCESSO*/}
             {showSuccessModal && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs px-4">

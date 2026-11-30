@@ -65,8 +65,8 @@ export const SidebarDetalhes = ({ entidade, data, urlRetorno, nomeJogoVinculado 
     return (
         <div className="space-y-6">
             {entidade !== 'pessoas' && temResumoGeral && (
-                <div className="bg-white p-6 rounded-[32px] shadow-sm border-2 border-gray-200 space-y-2">
-                    <h3 className="text-sm font-bold text-gray-900 mb-4 px-2">Resumo Geral</h3>
+                <div className="bg-white p-6 rounded-2xl border border-gray-200/80 space-y-2">
+                    <h3 className="text-[11px] font-medium uppercase tracking-[0.18em] text-gray-500 mb-4">Resumo Geral</h3>
 
                     {entidade === 'protecoes' && (
                         <>
@@ -107,15 +107,15 @@ export const SidebarDetalhes = ({ entidade, data, urlRetorno, nomeJogoVinculado 
             )}
 
             {temContatos && (
-                <div className="bg-white p-6 rounded-[32px] shadow-sm border-2 border-gray-200 space-y-3">
-                    <h3 className="text-sm font-bold text-gray-900 mb-4 px-2">Canais de Contato</h3>
+                <div className="bg-white p-6 rounded-2xl border border-gray-200/80 space-y-3">
+                    <h3 className="text-[11px] font-medium uppercase tracking-[0.18em] text-gray-500 mb-4">Canais de Contato</h3>
 
                     {temValor(data.contato) && entidade !== 'servicos' && (
                         <InfoItem icon={User} label="Pessoa de Contato" value={data.contato} colorClass="text-gray-500" />
                     )}
 
                     {entidade === 'jogos' && temValor(data.linkDownload) && (
-                        <a href={data.linkDownload} target="_blank" className="flex items-center justify-center gap-2 w-full py-4 bg-modulo-jogos text-white rounded-2xl font-black text-xs uppercase tracking-widest hover:brightness-90 transition-all shadow-lg shadow-modulo-jogos-bg">
+                        <a href={data.linkDownload} target="_blank" className="flex items-center justify-center gap-2 w-full py-4 bg-modulo-jogos text-white rounded-xl font-medium text-xs uppercase tracking-widest hover:brightness-90 transition-all shadow-lg shadow-modulo-jogos-bg">
                             <Download size={18} /> Baixar Projeto
                         </a>
                     )}
@@ -154,7 +154,7 @@ export const SidebarDetalhes = ({ entidade, data, urlRetorno, nomeJogoVinculado 
                 </div>
             )}
 
-            <Link href={urlRetorno} className="flex items-center justify-center gap-2 w-full py-4 bg-white border-2 border-gray-200 text-gray-500 rounded-[24px] font-black text-[10px] uppercase tracking-widest hover:bg-gray-50 transition-all">
+            <Link href={urlRetorno} className="flex items-center justify-center gap-2 w-full py-4 bg-white border border-gray-200 text-gray-500 rounded-xl font-medium text-[10px] uppercase tracking-[0.16em] hover:bg-white hover:text-gray-900 hover:border-gray-300 transition-all">
                 <ArrowLeft size={16} /> Ver todas as {entidade}
             </Link>
         </div>

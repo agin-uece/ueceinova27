@@ -10,7 +10,7 @@ interface ProtecaoCardProps {
 
 export function ProtecaoCard({ protecao, userRole, onDelete }: ProtecaoCardProps) {
     return (
-        <div className="bg-white rounded-[32px] border border-gray-200 overflow-hidden hover:shadow-2xl hover:-translate-y-2 transition-all group flex flex-col shadow-sm p-6 relative">
+        <div className="bg-white rounded-2xl border border-gray-200/80 overflow-hidden hover:border-gray-300 hover:shadow-[0_24px_60px_-28px_rgba(88,28,135,0.35)] hover:-translate-y-1 transition-all duration-300 group flex flex-col p-6 relative">
             <Link href={`/entidades?tipo=protecoes&id=${protecao.id}`} className="flex flex-col flex-1">
                 <div className="flex items-start gap-4 mb-4">
                     <div className="w-16 h-16 shrink-0 rounded-2xl bg-modulo-protecoes-bg border border-modulo-protecoes/20 flex items-center justify-center p-2 shadow-sm text-modulo-protecoes group-hover:bg-modulo-protecoes group-hover:text-white transition-colors duration-300">
@@ -20,17 +20,17 @@ export function ProtecaoCard({ protecao, userRole, onDelete }: ProtecaoCardProps
                     <div className="flex-1">
                         <div className="flex flex-wrap gap-2 mb-2">
                             {protecao.natureza && (
-                                <span className="inline-block px-2 py-1 rounded-lg text-[9px] font-black uppercase tracking-tighter bg-modulo-protecoes-bg text-modulo-protecoes">
+                                <span className="inline-block px-2 py-1 rounded-lg text-[9px] font-medium uppercase tracking-[0.14em] bg-modulo-protecoes-bg text-modulo-protecoes">
                                     {protecao.natureza.replace(/_/g, " ")}
                                 </span>
                             )}
                             {protecao.status && (
-                                <span className="inline-block px-2 py-1 rounded-lg text-[9px] font-black uppercase tracking-tighter bg-green-100 text-green-700 border border-green-200">
+                                <span className="inline-block px-2 py-1 rounded-lg text-[9px] font-medium uppercase tracking-[0.14em] bg-green-100 text-green-700 border border-green-200">
                                     {protecao.status}
                                 </span>
                             )}
                         </div>
-                        <h3 className="text-lg font-black text-gray-900 group-hover:text-modulo-protecoes transition-colors line-clamp-2 leading-tight">
+                        <h3 className="text-lg font-semibold tracking-tight text-gray-900 group-hover:text-modulo-protecoes transition-colors line-clamp-2 leading-tight">
                             {protecao.nome}
                         </h3>
                     </div>
@@ -45,12 +45,12 @@ export function ProtecaoCard({ protecao, userRole, onDelete }: ProtecaoCardProps
                         {protecao.titular && (
                             <div className="flex items-center gap-2 text-gray-500 bg-gray-50 px-3 py-2 rounded-xl border border-gray-100">
                                 <User size={14} className="text-modulo-protecoes" />
-                                <span className="text-[10px] font-black uppercase line-clamp-1">{protecao.titular}</span>
+                                <span className="text-[10px] font-medium uppercase line-clamp-1">{protecao.titular}</span>
                             </div>
                         )}
                         <div className="flex items-center gap-2 text-gray-500 bg-gray-50 px-3 py-2 rounded-xl border border-gray-100">
                             <Calendar size={14} className="text-modulo-protecoes" />
-                            <span className="text-[10px] font-black uppercase line-clamp-1">
+                            <span className="text-[10px] font-medium uppercase line-clamp-1">
                                 {protecao.dataDeposito ? `Depósito: ${new Date(protecao.dataDeposito).toLocaleDateString('pt-BR')}` : "Data não informada"}
                             </span>
                         </div>
