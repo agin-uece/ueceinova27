@@ -53,40 +53,40 @@ export function PessoaFilters({
 
     return (
         <>
-            <button onClick={onToggleVisibility} className={`flex items-center gap-2 px-6 py-2.5 rounded-full font-black text-xs uppercase tracking-widest transition-all border ${isVisible ? "bg-indigo-600 border-indigo-600 text-white shadow-lg shadow-indigo-100" : "bg-white border-gray-200 text-gray-600 hover:border-indigo-500 hover:text-indigo-500"}`}>
+            <button onClick={onToggleVisibility} className={`flex items-center gap-2 px-6 py-2.5 rounded-full font-medium text-[11px] uppercase tracking-widest transition-all border ${isVisible ? "bg-indigo-600 border-indigo-600 text-white shadow-lg shadow-indigo-100" : "bg-white border-gray-200 text-gray-600 hover:border-indigo-500 hover:text-indigo-500"}`}>
                 <Filter size={14} /> <span>{isVisible ? "Fechar Filtros" : "Filtrar Resultados"}</span>
                 {isVisible ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
             </button>
 
             {isVisible && (
-                <div className="absolute top-full left-0 w-full bg-white border-b border-gray-100 animate-in slide-in-from-top duration-300 z-20 shadow-lg">
+                <div className="absolute top-full left-0 w-full bg-white/95 backdrop-blur-xl border-b border-gray-200 animate-in slide-in-from-top duration-300 z-20 shadow-[0_20px_40px_-24px_rgba(15,23,42,0.25)]">
                     <div className="max-w-7xl mx-auto px-6 py-8">
                         <form onSubmit={onSubmit}>
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                                 {/* Campos Simples */}
                                 <div className="space-y-1">
-                                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">Nome</label>
-                                    <input type="text" name="nome" placeholder="Buscar por nome..." className="w-full px-4 py-3 rounded-xl bg-gray-50 text-sm outline-none focus:ring-2 focus:ring-indigo-500 border-none transition-all" value={filtros.nome} onChange={onInputChange} />
+                                    <label className="text-[10px] font-medium text-gray-500 uppercase tracking-[0.16em] ml-1">Nome</label>
+                                    <input type="text" name="nome" placeholder="Buscar por nome..." className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-gray-200 text-sm outline-none focus:ring-2 focus:ring-indigo-500 border-none transition-all" value={filtros.nome} onChange={onInputChange} />
                                 </div>
                                 <div className="space-y-1">
-                                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">Papel / Vínculo</label>
-                                    <select name="papel" className="w-full px-4 py-3 rounded-xl bg-gray-50 text-sm outline-none cursor-pointer focus:ring-2 focus:ring-indigo-500 border-none transition-all" value={filtros.papel} onChange={onInputChange}>
+                                    <label className="text-[10px] font-medium text-gray-500 uppercase tracking-[0.16em] ml-1">Papel / Vínculo</label>
+                                    <select name="papel" className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-gray-200 text-sm outline-none cursor-pointer focus:ring-2 focus:ring-indigo-500 border-none transition-all" value={filtros.papel} onChange={onInputChange}>
                                         <option value="">Todos os Papéis</option>
                                         {PAPEL_OPCOES.map(op => <option key={op} value={op}>{op.replace(/_/g, ' ')}</option>)}
                                     </select>
                                 </div>
                                 <div className="space-y-1">
-                                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">Área de Pesquisa</label>
-                                    <input type="text" name="areaPesquisa" placeholder="Ex: Inteligência Artificial" className="w-full px-4 py-3 rounded-xl bg-gray-50 text-sm outline-none focus:ring-2 focus:ring-indigo-500 border-none" value={filtros.areaPesquisa} onChange={onInputChange} />
+                                    <label className="text-[10px] font-medium text-gray-500 uppercase tracking-[0.16em] ml-1">Área de Pesquisa</label>
+                                    <input type="text" name="areaPesquisa" placeholder="Ex: Inteligência Artificial" className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-gray-200 text-sm outline-none focus:ring-2 focus:ring-indigo-500 border-none" value={filtros.areaPesquisa} onChange={onInputChange} />
                                 </div>
                                 <div className="space-y-1">
-                                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">Instituição</label>
-                                    <input type="text" name="instituicao" placeholder="Ex: UECE" className="w-full px-4 py-3 rounded-xl bg-gray-50 text-sm outline-none focus:ring-2 focus:ring-indigo-500 border-none" value={filtros.instituicao} onChange={onInputChange} />
+                                    <label className="text-[10px] font-medium text-gray-500 uppercase tracking-[0.16em] ml-1">Instituição</label>
+                                    <input type="text" name="instituicao" placeholder="Ex: UECE" className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-gray-200 text-sm outline-none focus:ring-2 focus:ring-indigo-500 border-none" value={filtros.instituicao} onChange={onInputChange} />
                                 </div>
 
                                 {/* Autocomplete: Startup */}
                                 <div className="relative space-y-1">
-                                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1 flex items-center gap-1"><Rocket size={10}/> Startup</label>
+                                    <label className="text-[10px] font-medium text-gray-500 uppercase tracking-[0.16em] ml-1 flex items-center gap-1"><Rocket size={10}/> Startup</label>
                                     {startupSelecionada ? (
                                         <div className="flex items-center justify-between bg-indigo-50 border border-indigo-100 px-4 py-3 rounded-xl">
                                             <span className="text-sm font-bold text-indigo-700 truncate">{startupSelecionada.nome}</span>
@@ -111,7 +111,7 @@ export function PessoaFilters({
 
                                 {/* Autocomplete: Proteção */}
                                 <div className="relative space-y-1">
-                                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1 flex items-center gap-1"><ShieldCheck size={10}/> Proteção (PI)</label>
+                                    <label className="text-[10px] font-medium text-gray-500 uppercase tracking-[0.16em] ml-1 flex items-center gap-1"><ShieldCheck size={10}/> Proteção (PI)</label>
                                     {protecaoSelecionada ? (
                                         <div className="flex items-center justify-between bg-indigo-50 border border-indigo-100 px-4 py-3 rounded-xl">
                                             <span className="text-sm font-bold text-indigo-700 truncate">{protecaoSelecionada.nome}</span>
@@ -136,7 +136,7 @@ export function PessoaFilters({
 
                                 {/* Autocomplete: Laboratório */}
                                 <div className="relative space-y-1">
-                                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1 flex items-center gap-1"><Beaker size={10}/> Laboratório</label>
+                                    <label className="text-[10px] font-medium text-gray-500 uppercase tracking-[0.16em] ml-1 flex items-center gap-1"><Beaker size={10}/> Laboratório</label>
                                     {laboratorioSelecionado ? (
                                         <div className="flex items-center justify-between bg-indigo-50 border border-indigo-100 px-4 py-3 rounded-xl">
                                             <span className="text-sm font-bold text-indigo-700 truncate">{laboratorioSelecionado.nome}</span>
@@ -160,16 +160,16 @@ export function PessoaFilters({
                                 </div>
 
                                 <div className="space-y-1">
-                                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1 flex items-center gap-1"><Calendar size={10}/> Ano Formação</label>
-                                    <input type="text" name="anoFormacao" placeholder="Ex: 2024" className="w-full px-4 py-3 rounded-xl bg-gray-50 text-sm outline-none focus:ring-2 focus:ring-indigo-500 border-none transition-all" value={filtros.anoFormacao} onChange={onInputChange} />
+                                    <label className="text-[10px] font-medium text-gray-500 uppercase tracking-[0.16em] ml-1 flex items-center gap-1"><Calendar size={10}/> Ano Formação</label>
+                                    <input type="text" name="anoFormacao" placeholder="Ex: 2024" className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-gray-200 text-sm outline-none focus:ring-2 focus:ring-indigo-500 border-none transition-all" value={filtros.anoFormacao} onChange={onInputChange} />
                                 </div>
                             </div>
 
                             <div className="flex justify-end gap-4 mt-8 pt-6 border-t border-gray-50">
-                                <button type="button" onClick={handleClearInner} className="text-[10px] font-black text-gray-300 uppercase hover:text-indigo-500 flex items-center gap-2 transition-colors">
+                                <button type="button" onClick={handleClearInner} className="text-[10px] font-medium text-gray-400 uppercase tracking-widest hover:text-indigo-500 flex items-center gap-2 transition-colors">
                                     <RotateCcw size={14} /> Limpar Tudo
                                 </button>
-                                <button type="submit" className="px-10 py-4 bg-indigo-600 text-white font-black rounded-2xl shadow-xl shadow-indigo-100 text-xs uppercase tracking-widest hover:bg-indigo-700 transition-all flex items-center gap-2">
+                                <button type="submit" className="px-10 py-4 bg-indigo-600 text-white font-semibold rounded-xl shadow-lg shadow-gray-900/10 text-xs uppercase tracking-widest hover:bg-indigo-700 transition-all flex items-center gap-2">
                                     <Search size={16} /> Aplicar Filtros
                                 </button>
                             </div>

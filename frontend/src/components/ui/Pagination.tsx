@@ -14,19 +14,19 @@ export function Pagination({ currentPage, totalPages, onPageChange }: Pagination
             <button 
                 disabled={currentPage === 0} 
                 onClick={() => onPageChange(currentPage - 1)} 
-                className="p-4 rounded-2xl bg-white border border-gray-200 text-gray-400 hover:text-red-600 disabled:opacity-30 transition-all shadow-sm"
+                className="p-3 rounded-xl bg-white border border-gray-200 text-gray-400 hover:text-red-600 hover:border-red-200 disabled:opacity-30 transition-all"
             >
-                <ChevronLeft size={24} />
+                <ChevronLeft size={20} />
             </button>
             <div className="flex gap-2">
                 {[...Array(totalPages)].map((_, i) => (
                     <button 
                         key={i} 
                         onClick={() => onPageChange(i)} 
-                        className={`w-12 h-12 rounded-2xl font-black text-sm transition-all ${
+                        className={`w-11 h-11 rounded-xl font-semibold text-sm transition-all ${
                             currentPage === i 
-                            ? "bg-red-600 text-white shadow-xl shadow-red-200" 
-                            : "bg-white text-gray-400 hover:bg-gray-50 border border-gray-100 shadow-sm"
+                            ? "bg-red-600 text-white shadow-lg shadow-red-500/25" 
+                            : "bg-white text-gray-500 hover:text-gray-900 border border-gray-200 hover:border-gray-300"
                         }`}
                     >
                         {i + 1}
@@ -36,9 +36,9 @@ export function Pagination({ currentPage, totalPages, onPageChange }: Pagination
             <button 
                 disabled={currentPage >= totalPages - 1} 
                 onClick={() => onPageChange(currentPage + 1)} 
-                className="p-4 rounded-2xl bg-white border border-gray-200 text-gray-400 hover:text-red-600 disabled:opacity-30 transition-all shadow-sm"
+                className="p-3 rounded-xl bg-white border border-gray-200 text-gray-400 hover:text-red-600 hover:border-red-200 disabled:opacity-30 transition-all"
             >
-                <ChevronRight size={24} />
+                <ChevronRight size={20} />
             </button>
         </div>
     );

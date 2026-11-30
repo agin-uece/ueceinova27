@@ -44,7 +44,7 @@ export function ServicoFilters({
         <>
             <button
                 onClick={onToggleVisibility}
-                className={`flex items-center gap-2 px-6 py-2.5 rounded-full font-black text-xs uppercase tracking-widest transition-all border ${
+                className={`flex items-center gap-2 px-6 py-2.5 rounded-full font-medium text-[11px] uppercase tracking-widest transition-all border ${
                     isVisible
                         ? "bg-teal-600 border-teal-600 text-white shadow-lg shadow-teal-100"
                         : "bg-white border-gray-200 text-gray-600 hover:border-teal-500 hover:text-teal-500"
@@ -56,12 +56,12 @@ export function ServicoFilters({
             </button>
 
             {isVisible && (
-                <div className="absolute top-full left-0 w-full bg-white border-b border-gray-100 animate-in slide-in-from-top duration-300 shadow-lg z-20">
+                <div className="absolute top-full left-0 w-full bg-white/95 backdrop-blur-xl border-b border-gray-200 animate-in slide-in-from-top duration-300 shadow-[0_20px_40px_-24px_rgba(15,23,42,0.25)] z-20">
                     <div className="max-w-7xl mx-auto px-6 py-8">
                         <form onSubmit={onSubmit}>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <div>
-                                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-tighter mb-2 block">
+                                    <label className="text-[10px] font-medium text-gray-500 uppercase tracking-[0.16em] mb-2 block">
                                         Área de Atuação
                                     </label>
                                     <input
@@ -69,13 +69,13 @@ export function ServicoFilters({
                                         name="areaAtuacao"
                                         value={filtros.areaAtuacao}
                                         onChange={onInputChange}
-                                        className="w-full px-4 py-3 rounded-xl bg-gray-50 border-none text-sm outline-none focus:ring-2 focus:ring-teal-500 transition-all"
+                                        className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-gray-200 text-sm outline-none focus:ring-2 focus:ring-teal-500 transition-all"
                                         placeholder="Ex: Consultoria de TI"
                                     />
                                 </div>
 
                                 <div className="relative">
-                                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-tighter mb-2 block">
+                                    <label className="text-[10px] font-medium text-gray-500 uppercase tracking-[0.16em] mb-2 block">
                                         Laboratório Prestador
                                     </label>
                                     {laboratorioSelecionado ? (
@@ -142,14 +142,14 @@ export function ServicoFilters({
                                 <button
                                     type="button"
                                     onClick={handleClearInner}
-                                    className="text-[10px] font-black text-gray-300 uppercase hover:text-teal-500 flex items-center gap-2"
+                                    className="text-[10px] font-medium text-gray-400 uppercase tracking-widest hover:text-teal-500 flex items-center gap-2"
                                 >
                                     <RotateCcw size={14} /> Limpar
                                 </button>
                                 <button
                                     type="submit"
                                     disabled={isLoading}
-                                    className="px-10 py-4 bg-teal-600 text-white font-black rounded-2xl shadow-xl shadow-teal-100 text-xs uppercase tracking-widest hover:bg-teal-700 transition-all flex items-center gap-2"
+                                    className="px-10 py-4 bg-teal-600 text-white font-semibold rounded-xl shadow-lg shadow-gray-900/10 text-xs uppercase tracking-widest hover:bg-teal-700 transition-all flex items-center gap-2"
                                 >
                                     {isLoading ? <Loader2 size={16} className="animate-spin" /> : <Search size={16} />} Filtrar agora
                                 </button>

@@ -236,9 +236,9 @@ export default function PesquisarPessoasPage() {
     };
 
     return (
-        <main className="min-h-screen bg-[#F8FAFC]">
+        <main className="min-h-screen bg-transparent">
             {/* HEADER COMPLETO PADRONIZADO */}
-            <header className="bg-white border-b border-gray-300 relative z-30 shadow-sm">
+            <header className="bg-white/80 backdrop-blur-xl border-b border-gray-200/80 relative z-30">
                 <div className="max-w-7xl mx-auto px-6 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
 
                     <div className="flex items-center gap-4">
@@ -249,7 +249,7 @@ export default function PesquisarPessoasPage() {
                             <div className={`p-2 rounded-lg transition-colors ${adminStatusFilter ? "bg-red-100 text-red-600" : isViewingMyPessoas ? "bg-purple-100 text-purple-600" : "bg-modulo-pessoas-bg text-modulo-pessoas"}`}>
                                 {adminStatusFilter ? <ShieldCheck size={24} /> : <Users size={24} />}
                             </div>
-                            <h1 className="text-xl font-black text-gray-900 tracking-tight italic uppercase transition-all hidden sm:block">
+                            <h1 className="text-xl font-semibold text-gray-900 tracking-tight transition-all hidden sm:block">
                                 {adminStatusFilter ? "Gestão Admin" : isViewingMyPessoas ? "Minhas Pessoas" : "Explorar Pessoas"}
                             </h1>
                         </div>
@@ -258,17 +258,17 @@ export default function PesquisarPessoasPage() {
                     <div className="flex flex-wrap items-center gap-3">
                         {isLoggedIn && (
                             <div className="flex items-center gap-3">
-                                <button onClick={() => isViewingMyPessoas ? handleBuscar(0) : handleMinhasPessoas(0)} className={`flex items-center gap-2 px-6 py-2.5 rounded-full font-black text-xs uppercase tracking-widest transition-all border ${isViewingMyPessoas ? "bg-purple-600 border-purple-600 text-white shadow-lg shadow-purple-100" : "bg-white border-gray-200 text-gray-600 hover:border-purple-500 hover:text-purple-500"}`}>
+                                <button onClick={() => isViewingMyPessoas ? handleBuscar(0) : handleMinhasPessoas(0)} className={`flex items-center gap-2 px-6 py-2.5 rounded-full font-medium text-[11px] uppercase tracking-widest transition-all border ${isViewingMyPessoas ? "bg-purple-600 border-purple-600 text-white shadow-lg shadow-purple-100" : "bg-white border-gray-200 text-gray-600 hover:border-purple-500 hover:text-purple-500"}`}>
                                     <User size={14} /> <span className="hidden sm:inline">Meus Cadastros</span>
                                 </button>
                                 {userRole === "ADMIN" && (
                                     <div className="relative border-l border-gray-200 pl-3">
-                                        <button onClick={() => setIsAdminDropdownOpen(!isAdminDropdownOpen)} className={`flex items-center gap-2 px-6 py-2.5 rounded-full font-black text-xs uppercase tracking-widest transition-all border outline-none ${adminStatusFilter ? "bg-red-500 border-red-500 text-white shadow-lg shadow-red-100" : "bg-white border-gray-200 text-gray-600 hover:border-red-500 hover:text-red-500"}`}>
+                                        <button onClick={() => setIsAdminDropdownOpen(!isAdminDropdownOpen)} className={`flex items-center gap-2 px-6 py-2.5 rounded-full font-medium text-[11px] uppercase tracking-widest transition-all border outline-none ${adminStatusFilter ? "bg-red-500 border-red-500 text-white shadow-lg shadow-red-100" : "bg-white border-gray-200 text-gray-600 hover:border-red-500 hover:text-red-500"}`}>
                                             <ShieldCheck size={14} /> <span className="hidden sm:inline">{adminStatusFilter || "Filtro Admin"}</span>
                                         </button>
                                         {isAdminDropdownOpen && (
                                             <div className="absolute right-0 top-full mt-2 w-48 bg-white border border-gray-100 rounded-2xl shadow-xl overflow-hidden z-50 flex flex-col py-2">
-                                                <button onClick={() => { setAdminStatusFilter(""); handleBuscar(0); setIsAdminDropdownOpen(false); }} className="px-5 py-3 text-left text-[10px] font-black text-gray-400 uppercase tracking-widest hover:bg-gray-50 transition-colors">Limpar Filtro</button>
+                                                <button onClick={() => { setAdminStatusFilter(""); handleBuscar(0); setIsAdminDropdownOpen(false); }} className="px-5 py-3 text-left text-[10px] font-medium text-gray-500 uppercase tracking-[0.16em] hover:bg-gray-50 transition-colors">Limpar Filtro</button>
                                                 {STATUS_OPCOES.map(op => (
                                                     <button key={op} onClick={() => { setAdminStatusFilter(op); handleBuscarAdminStatus(op, 0); setIsAdminDropdownOpen(false); }} className={`px-5 py-3 text-left text-xs font-bold transition-colors ${adminStatusFilter === op ? "bg-red-50 text-red-600" : "text-gray-600 hover:bg-gray-50 hover:text-red-500"}`}>{op}</button>
                                                 ))}

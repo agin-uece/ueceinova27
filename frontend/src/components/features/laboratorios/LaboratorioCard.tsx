@@ -15,7 +15,7 @@ export function LaboratorioCard({ lab, userRole, showStatus, canValidate, onDele
     const defaultImage = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRO1HxPlq-7dE9Qk7GSDm7CvcVHhtgaS1c5pw&s";
 
     return (
-        <div className="bg-white rounded-[32px] border border-gray-250 overflow-hidden hover:shadow-2xl hover:-translate-y-2 transition-all group flex flex-col shadow-sm p-6">
+        <div className="bg-white rounded-2xl border border-gray-200/80 overflow-hidden hover:border-gray-300 hover:shadow-[0_24px_60px_-28px_rgba(88,28,135,0.35)] hover:-translate-y-1 transition-all duration-300 group flex flex-col p-6">
             <Link href={`/entidades?tipo=laboratorios&id=${lab.id}`} className="flex flex-col flex-1">
                 <div className="flex items-start gap-4 mb-4">
                     <div className="w-20 h-20 shrink-0 rounded-2xl overflow-hidden bg-gray-50 border border-gray-100">
@@ -29,12 +29,12 @@ export function LaboratorioCard({ lab, userRole, showStatus, canValidate, onDele
                     <div className="flex-1">
                         <div className="flex flex-wrap gap-2 mb-2">
                             {lab.naturezas && lab.naturezas.length > 0 && (
-                                <span className="inline-block bg-blue-50 text-blue-600 px-2 py-1 rounded-lg text-[9px] font-black uppercase tracking-tighter">
+                                <span className="inline-block bg-blue-50 text-blue-600 px-2 py-1 rounded-lg text-[9px] font-medium uppercase tracking-[0.14em]">
                                     {lab.naturezas[0]}
                                 </span>
                             )}
                             {showStatus && lab.status && (
-                                <span className={`inline-block px-2 py-1 rounded-lg text-[9px] font-black uppercase tracking-tighter
+                                <span className={`inline-block px-2 py-1 rounded-lg text-[9px] font-medium uppercase tracking-[0.14em]
                                     ${lab.status === "APROVADO" ? "bg-green-100 text-green-600" :
                                         lab.status === "REJEITADO" ? "bg-red-100 text-red-600" :
                                             "bg-yellow-100 text-yellow-600"}`}
@@ -43,7 +43,7 @@ export function LaboratorioCard({ lab, userRole, showStatus, canValidate, onDele
                                 </span>
                             )}
                         </div>
-                        <h3 className="text-lg font-black text-gray-900 group-hover:text-blue-600 transition-colors line-clamp-2 leading-tight">
+                        <h3 className="text-lg font-semibold tracking-tight text-gray-900 group-hover:text-blue-600 transition-colors line-clamp-2 leading-tight">
                             {lab.nome}
                         </h3>
                     </div>
@@ -56,11 +56,11 @@ export function LaboratorioCard({ lab, userRole, showStatus, canValidate, onDele
                     <div className="mt-auto flex flex-wrap gap-2">
                         <div className="flex items-center gap-1.5 text-gray-500 bg-gray-50 px-3 py-2 rounded-xl border border-gray-100">
                             <User size={14} className="text-blue-500" />
-                            <span className="text-[10px] font-black uppercase line-clamp-1">{lab.coordenacao || "Não informado"}</span>
+                            <span className="text-[10px] font-medium uppercase line-clamp-1">{lab.coordenacao || "Não informado"}</span>
                         </div>
                         <div className="flex items-center gap-1.5 text-gray-500 bg-gray-50 px-3 py-2 rounded-xl border border-gray-100">
                             <Layers size={14} className="text-blue-500" />
-                            <span className="text-[10px] font-black uppercase line-clamp-1">{lab.area || "Geral"}</span>
+                            <span className="text-[10px] font-medium uppercase line-clamp-1">{lab.area || "Geral"}</span>
                         </div>
                     </div>
                 </div>
