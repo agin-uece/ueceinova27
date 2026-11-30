@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import Link from 'next/link';
 
 export function Footer() {
   return (
@@ -26,6 +27,9 @@ export function Footer() {
           <h4 className="font-semibold mb-2 text-base">Contato</h4>
           <p className="text-gray-300">Email: agin@uece.br</p>
           <p className="text-gray-300">Telefone: (85) 3101.9978</p>
+          <Link href="/privacidade" className="inline-block mt-3 text-gray-300 underline underline-offset-4 hover:text-white transition-colors">
+            Política de Privacidade
+          </Link>
         </div>
         
       </div>
