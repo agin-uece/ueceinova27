@@ -8,10 +8,15 @@ interface EmptyStateProps {
 
 export function EmptyState({ icon: Icon, title, description }: EmptyStateProps) {
     return (
-        <div className="bg-white rounded-[60px] p-32 border border-gray-100 text-center shadow-sm">
-            <Icon size={64} className="mx-auto text-gray-200 mb-6" />
-            <h3 className="text-2xl font-black text-gray-800 italic uppercase">{title}</h3>
-            {description && <p className="text-gray-400 text-sm italic mt-2">{description}</p>}
+        <div className="relative overflow-hidden bg-white rounded-3xl px-6 py-24 md:py-28 border border-dashed border-gray-300 text-center">
+            <div className="pointer-events-none absolute inset-0 bg-grid-light mask-fade" />
+            <div className="relative">
+                <div className="w-16 h-16 mx-auto mb-6 rounded-2xl border border-gray-200 bg-slate-50 flex items-center justify-center">
+                    <Icon size={28} strokeWidth={1.5} className="text-gray-400" />
+                </div>
+                <h3 className="text-2xl font-semibold tracking-tight text-gray-900">{title}</h3>
+                {description && <p className="text-gray-500 text-sm mt-2">{description}</p>}
+            </div>
         </div>
     );
 }

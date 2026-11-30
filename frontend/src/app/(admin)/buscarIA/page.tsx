@@ -145,7 +145,7 @@ export default async function buscaSemanticaPage({
 
     if (!query) {
         return (
-            <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+            <div className="min-h-screen bg-transparent flex items-center justify-center">
                 <p className="text-xl text-gray-500">Por favor, digite um termo para buscar.</p>
             </div>
         );
@@ -161,7 +161,7 @@ export default async function buscaSemanticaPage({
     );
 
     return (
-        <main className="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+        <main className="min-h-screen bg-transparent py-12 px-4 sm:px-6 lg:px-8">
             <div className="max-w-7xl mx-auto">
                 <div className="mb-10">
                     <h1 className="text-3xl font-bold text-gray-900 mb-2">

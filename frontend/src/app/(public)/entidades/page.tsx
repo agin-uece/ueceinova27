@@ -65,11 +65,13 @@ export default async function EntidadeDetailsPage({ searchParams }: { searchPara
                         'bg-blue-50 text-blue-600';
 
     return (
-        <main className="min-h-screen bg-[#F8FAFC] pb-20">
-            <div className="w-full bg-white border-b-2 border-gray-200">
-                <div className="max-w-7xl mx-auto px-6 md:px-16 py-8 md:py-12">
+        <main className="min-h-screen bg-transparent pb-20">
+            <div className="relative w-full bg-white border-b border-gray-200/80 overflow-hidden">
+                <div className="pointer-events-none absolute inset-0 bg-grid-light mask-fade" />
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-purple-700/30 to-transparent" />
+                <div className="relative max-w-7xl mx-auto px-6 md:px-16 py-8 md:py-12">
                     <div className="flex flex-wrap items-center gap-3 mb-8">
-                        <Link href={urlRetorno} className="p-2 bg-gray-100 rounded-full text-gray-500 hover:bg-gray-200 transition-all">
+                        <Link href={urlRetorno} className="p-2 bg-white border border-gray-200 rounded-full text-gray-500 hover:text-gray-900 hover:border-gray-300 transition-all">
                             <ArrowLeft size={20} />
                         </Link>
                         <Tag>{entidade}</Tag>
@@ -82,12 +84,12 @@ export default async function EntidadeDetailsPage({ searchParams }: { searchPara
                     </div>
                     
                     <div className="flex flex-col md:flex-row items-start md:items-center gap-6">
-                        <div className="w-32 h-32 bg-gray-50 rounded-[32px] border-2 border-gray-200 p-2 shadow-sm shrink-0 overflow-hidden">
-                            <ImagemSegura src={foto} alt={nome} className="w-full h-full object-cover rounded-2xl" />
+                        <div className="w-32 h-32 bg-white rounded-2xl border border-gray-200/80 p-1.5 shadow-[0_20px_50px_-24px_rgba(88,28,135,0.35)] shrink-0 overflow-hidden">
+                            <ImagemSegura src={foto} alt={nome} className="w-full h-full object-cover rounded-xl" />
                         </div>
                         <div>
-                            <h1 className="text-3xl md:text-5xl font-black text-gray-900 tracking-tighter mb-2 italic uppercase">{nome}</h1>
-                            <p className="text-sm font-bold text-gray-400 uppercase tracking-widest">
+                            <h1 className="text-3xl md:text-5xl font-bold text-gray-900 tracking-tight mb-3">{nome}</h1>
+                            <p className="text-xs text-gray-500 uppercase tracking-[0.18em]">
                                 {data.instituicao || data.area || data.genero || data.areaAtuacao || "Projeto Inova UECE"}
                             </p>
                         </div>
@@ -96,9 +98,9 @@ export default async function EntidadeDetailsPage({ searchParams }: { searchPara
             </div>
 
             <div className="max-w-7xl mx-auto px-6 md:px-16 mt-10 grid grid-cols-1 lg:grid-cols-3 gap-10">
-                <div className="lg:col-span-2 space-y-10">
+                <div className="lg:col-span-2 space-y-6">
                     
-                    <section className="bg-white p-8 rounded-[32px] shadow-sm border-2 border-gray-200">
+                    <section className="bg-white p-8 rounded-2xl border border-gray-200/80">
                         <SectionHeader title="Sobre / Resumo" icon={AlignLeft} colorClass={corDestaque} />
                         <p className="text-gray-600 leading-relaxed text-sm whitespace-pre-wrap">{data.descricao || data.resumo}</p>
                     </section>

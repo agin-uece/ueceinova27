@@ -15,7 +15,7 @@ export function JogoCard({ jogo, userRole, isViewingMyGames, adminStatusFilter, 
     const defaultImage = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRO1HxPlq-7dE9Qk7GSDm7CvcVHhtgaS1c5pw&s";
 
     return (
-        <div className="bg-white rounded-[32px] border border-gray-250 overflow-hidden hover:shadow-2xl hover:-translate-y-2 transition-all group flex flex-col shadow-sm p-6">
+        <div className="bg-white rounded-2xl border border-gray-200/80 overflow-hidden hover:border-gray-300 hover:shadow-[0_24px_60px_-28px_rgba(88,28,135,0.35)] hover:-translate-y-1 transition-all duration-300 group flex flex-col p-6">
             <Link href={`/entidades?tipo=jogos&id=${jogo.id}`} className="flex flex-col flex-1">
                 <div className="flex items-start gap-4 mb-4">
                     <div className="w-20 h-20 shrink-0 rounded-2xl overflow-hidden bg-gray-50 border border-gray-100">
@@ -30,17 +30,17 @@ export function JogoCard({ jogo, userRole, isViewingMyGames, adminStatusFilter, 
                     <div className="flex-1">
                         <div className="flex flex-wrap gap-2 mb-2">
                             {jogo.tipoJogo && (
-                                <span className="inline-block bg-modulo-jogos-bg text-modulo-jogos px-2 py-1 rounded-lg text-[9px] font-black uppercase tracking-tighter">
+                                <span className="inline-block bg-modulo-jogos-bg text-modulo-jogos px-2 py-1 rounded-lg text-[9px] font-medium uppercase tracking-[0.14em]">
                                     {jogo.tipoJogo.replace(/_/g, ' ')}
                                 </span>
                             )}
                             {jogo.faixaEtaria && (
-                                <span className="inline-block bg-blue-50 text-blue-600 px-2 py-1 rounded-lg text-[9px] font-black uppercase tracking-tighter">
+                                <span className="inline-block bg-blue-50 text-blue-600 px-2 py-1 rounded-lg text-[9px] font-medium uppercase tracking-[0.14em]">
                                     {jogo.faixaEtaria.replace(/_/g, ' ')}
                                 </span>
                             )}
                             {(isViewingMyGames || adminStatusFilter) && jogo.status && (
-                                <span className={`inline-block px-2 py-1 rounded-lg text-[9px] font-black uppercase tracking-tighter
+                                <span className={`inline-block px-2 py-1 rounded-lg text-[9px] font-medium uppercase tracking-[0.14em]
                                     ${jogo.status === "APROVADO" ? "bg-green-100 text-green-600" :
                                     jogo.status === "REJEITADO" ? "bg-red-100 text-red-600" :
                                         "bg-yellow-100 text-yellow-600"}`}
@@ -49,7 +49,7 @@ export function JogoCard({ jogo, userRole, isViewingMyGames, adminStatusFilter, 
                                 </span>
                             )}
                         </div>
-                        <h3 className="text-lg font-black text-gray-900 group-hover:text-modulo-jogos transition-colors line-clamp-2 leading-tight">
+                        <h3 className="text-lg font-semibold tracking-tight text-gray-900 group-hover:text-modulo-jogos transition-colors line-clamp-2 leading-tight">
                             {jogo.nome}
                         </h3>
                     </div>
@@ -62,11 +62,11 @@ export function JogoCard({ jogo, userRole, isViewingMyGames, adminStatusFilter, 
                     <div className="mt-auto flex flex-wrap gap-2">
                         <div className="flex items-center gap-1.5 text-gray-500 bg-gray-50 px-3 py-2 rounded-xl border border-gray-100">
                             <Cpu size={14} className="text-modulo-jogos" />
-                            <span className="text-[10px] font-black uppercase line-clamp-1">{jogo.engine || "Custom"}</span>
+                            <span className="text-[10px] font-medium uppercase line-clamp-1">{jogo.engine || "Custom"}</span>
                         </div>
                         <div className="flex items-center gap-1.5 text-gray-500 bg-gray-50 px-3 py-2 rounded-xl border border-gray-100">
                             <Layers size={14} className="text-modulo-jogos" />
-                            <span className="text-[10px] font-black uppercase line-clamp-1">{jogo.plataforma}</span>
+                            <span className="text-[10px] font-medium uppercase line-clamp-1">{jogo.plataforma}</span>
                         </div>
                     </div>
                 </div>

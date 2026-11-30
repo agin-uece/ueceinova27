@@ -478,7 +478,7 @@ function FormularioEdicaoProtecao() {
 
 export default function EditarProtecaoPage() {
   return (
-    <main className="min-h-screen bg-gray-50 py-10 px-6 lg:px-8">
+    <main className="min-h-screen bg-transparent py-10 px-6 lg:px-8">
       <Suspense fallback={
         <div className="flex flex-col items-center justify-center py-20 text-purple-600 gap-4">
           <Loader2 size={40} className="animate-spin" />

@@ -95,7 +95,7 @@ export default function CadastrarProtecaoPage() {
     if (!isAuthorized) return null;
 
     return (
-        <main className="min-h-screen bg-gray-50 py-10 px-6 lg:px-8 relative">
+        <main className="min-h-screen bg-transparent py-10 px-6 lg:px-8 relative">
             {/* MODAL DE SUCESSO */}
             {showSuccessModal && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs px-4">

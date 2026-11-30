@@ -180,7 +180,7 @@ function EditarPessoaForm() {
     const labAtual = listaLabs.find(l => l.id.toString() === formData.laboratorioId?.toString());
 
     return (
-        <main className="min-h-screen bg-slate-50 pb-20 text-black">
+        <main className="min-h-screen bg-transparent pb-20 text-black">
             <header className="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
                 <div className="max-w-7xl mx-auto px-6 py-4 flex items-center gap-4">
                     <button onClick={() => router.back()} className="p-2 hover:bg-slate-100 rounded-xl text-slate-500">

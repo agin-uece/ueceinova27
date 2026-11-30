@@ -21,6 +21,7 @@ import Image from 'next/image';
 import { useRouter, usePathname } from 'next/navigation';
 import type { LucideIcon } from 'lucide-react';
 import { clearSession, encerrarSessaoExpirada, isTokenExpired } from '@/lib/auth';
+import { BackgroundDecor } from '@/components/layout/BackgroundDecor';
 
 
 const inter = Inter({ subsets: ['latin'] });
@@ -121,8 +122,11 @@ export default function AdminRootLayout({
   return (
     <div className={`${inter.className} min-h-screen flex bg-gray-50 text-slate-900`}>
 
+      {/* Fundo decorativo (linhas roxas bem suaves) atrás de todas as telas do painel */}
+      <BackgroundDecor />
+
       {/* Barra lateral do painel admin */}
-      <aside className={`relative transition-all duration-300 flex flex-col bg-purple-800 text-white shadow-xl overflow-y-auto ${sidebarCollapsed ? 'w-16' : 'w-64'}`}>
+      <aside className={`relative z-10 transition-all duration-300 flex flex-col bg-purple-800 text-white shadow-xl overflow-y-auto ${sidebarCollapsed ? 'w-16' : 'w-64'}`}>
 
         {/* Botão de recolher/expandir – agora com Chevron, fundo circular e tamanho maior */}
         <button
@@ -220,7 +224,7 @@ export default function AdminRootLayout({
       </aside>
 
       {/* Área principal */}
-      <main className="flex-1 p-8 overflow-y-auto">
+      <main className="relative z-10 flex-1 p-8 overflow-y-auto">
         <div className="max-w-6xl mx-auto">
           {children}
         </div>
