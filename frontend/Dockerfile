@@ -20,14 +20,16 @@ COPY . .
 RUN npm run build
 
 # ---------- prod ----------
+# Usa o modo "standalone" do Next (next.config.ts): só o servidor e as
+# dependências que ele realmente usa, sem node_modules inteiro nem .next/cache.
 FROM node:20-slim AS prod
 WORKDIR /app
-ENV NODE_ENV=production
-COPY --from=build /app/package*.json ./
-COPY --from=build /app/node_modules ./node_modules
-COPY --from=build /app/.next ./.next
-COPY --from=build /app/public ./public
-COPY --from=build /app/next.config.ts ./
+ENV NODE_ENV=production \
+    HOSTNAME=0.0.0.0 \
+    PORT=3000
+COPY --from=build --chown=node:node /app/public ./public
+COPY --from=build --chown=node:node /app/.next/standalone ./
+COPY --from=build --chown=node:node /app/.next/static ./.next/static
 USER node
 EXPOSE 3000
-CMD ["npx", "next", "start", "-H", "0.0.0.0"]
+CMD ["node", "server.js"]
