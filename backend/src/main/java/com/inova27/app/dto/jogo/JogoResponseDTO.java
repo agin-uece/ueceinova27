@@ -11,7 +11,7 @@ public record JogoResponseDTO(
         String nome,//
         String descricao,//
         GeneroJogo genero,//
-        Plataforma plataforma,//
+        Set<Plataforma> plataformas,//
         LocalDate dataLancamento,//
         String linkDownload,//
         String site,//

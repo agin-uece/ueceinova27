@@ -2,6 +2,7 @@ package com.inova27.app.specification.jogo;
 
 import com.inova27.app.dto.jogo.JogoFiltroDTO;
 import com.inova27.app.model.Jogo;
+import com.inova27.app.model.Plataforma;
 import com.inova27.app.model.Protecao;
 import com.inova27.app.utils.TextoBuscaUtils;
 import org.springframework.data.jpa.domain.Specification;
@@ -54,9 +55,6 @@ public class JogoSpecification {
         if (filtro.genero() != null) {
             predicates.add(cb.equal(root.get("genero"), filtro.genero()));
         }
-        if (filtro.plataforma() != null) {
-            predicates.add(cb.equal(root.get("plataforma"), filtro.plataforma()));
-        }
         if (filtro.dataLancamento() != null) {
             predicates.add(cb.equal(root.get("dataLancamento"), filtro.dataLancamento()));
         }
@@ -72,6 +70,12 @@ public class JogoSpecification {
     }
 
     private static void adicionarFiltrosDeRelacionamento(List<Predicate> predicates, Root<Jogo> root, CriteriaBuilder cb, JogoFiltroDTO filtro) {
+        // ElementCollection (Plataformas) - Busca jogos que contenham ao menos uma das plataformas informadas
+        if (filtro.plataformas() != null && !filtro.plataformas().isEmpty()) {
+            Join<Jogo, Plataforma> plataformaJoin = root.join("plataformas");
+            predicates.add(plataformaJoin.in(filtro.plataformas()));
+        }
+
         // ElementCollection (Linguagens) - Busca parcial dentro da coleção de linguagens
         if (filtro.linguagem() != null && !filtro.linguagem().isBlank()) {
             Join<Jogo, String> linguagemJoin = root.join("linguagens");

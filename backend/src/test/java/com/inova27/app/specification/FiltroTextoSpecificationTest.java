@@ -5,6 +5,7 @@ import com.inova27.app.dto.laboratorio.LaboratorioFiltroDTO;
 import com.inova27.app.dto.pessoa.PessoaFiltroDTO;
 import com.inova27.app.dto.servico.ServicoFiltroDTO;
 import com.inova27.app.dto.startup.StartupFiltroDTO;
+import com.inova27.app.model.Plataforma;
 import com.inova27.app.specification.jogo.JogoSpecification;
 import com.inova27.app.specification.laboratorio.LaboratorioSpecification;
 import com.inova27.app.specification.pessoa.PessoaSpecification;
@@ -13,12 +14,15 @@ import com.inova27.app.specification.startup.StartupSpecification;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Expression;
+import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.Root;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.data.jpa.domain.Specification;
+
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.*;
@@ -64,6 +68,20 @@ class FiltroTextoSpecificationTest {
     void jogo() {
         var filtro = new JogoFiltroDTO("Matemát", null, null, null, null, null, "Unity", "Português", null, null);
         assertPadroes(JogoSpecification.comFiltros(filtro), "%matemat%", "%unity%", "%portugues%");
+    }
+
+    @Test
+    @DisplayName("Jogo: filtro por lista de plataformas faz join na coleção plataformas")
+    void jogoPorPlataformas() {
+        Join joinPlataformas = mock(Join.class, RETURNS_MOCKS);
+        when(root.join("plataformas")).thenReturn(joinPlataformas);
+
+        var plataformas = Set.of(Plataforma.PC, Plataforma.WEB);
+        var filtro = new JogoFiltroDTO(null, null, plataformas, null, null, null, null, null, null, null);
+        JogoSpecification.comFiltros(filtro).toPredicate(root, query, cb);
+
+        verify(root).join("plataformas");
+        verify(joinPlataformas).in(plataformas);
     }
 
     @Test

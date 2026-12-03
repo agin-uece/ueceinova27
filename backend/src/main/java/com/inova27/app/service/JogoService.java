@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -35,6 +36,7 @@ public class JogoService {
     private final AuditoriaService auditoriaService;
     private final SolicitacaoAlteracaoService solicitacaoService;
 
+    @Transactional(readOnly = true)
     public Page<JogoResponseDTO> buscarComFiltrosPaginado(JogoFiltroDTO filtro, Pageable pageable) {
         Specification<Jogo> specAprovado = (root, query, cb) ->
                 cb.equal(root.get("status"), StatusValidacao.APROVADO);
@@ -58,7 +60,9 @@ public class JogoService {
         jogo.setNome(nomeNormalizado);
         jogo.setDescricao(dto.descricao());
         jogo.setGenero(dto.genero());
-        jogo.setPlataforma(dto.plataforma());
+        if (dto.plataformas() != null) {
+            jogo.setPlataformas(normalizarPlataformas(dto.plataformas()));
+        }
         jogo.setDataLancamento(dto.dataLancamento());
         jogo.setLinkDownload(dto.linkDownload());
         jogo.setSite(dto.site());
@@ -261,7 +265,6 @@ public class JogoService {
         if (dto.nome() != null && !dto.nome().isBlank()) jogo.setNome(dto.nome().trim());
         if (dto.descricao() != null) jogo.setDescricao(dto.descricao());
         if (dto.genero() != null) jogo.setGenero(dto.genero());
-        if (dto.plataforma() != null) jogo.setPlataforma(dto.plataforma());
         if (dto.dataLancamento() != null) jogo.setDataLancamento(dto.dataLancamento());
         if (dto.linkDownload() != null) jogo.setLinkDownload(dto.linkDownload());
         if (dto.site() != null) jogo.setSite(dto.site());
@@ -273,7 +276,7 @@ public class JogoService {
         if (dto.urlFoto() != null) jogo.setUrlFoto(dto.urlFoto());
     }
 
-    // 🔥 DIVISÃO 2: Engine e coleções de texto
+    // 🔥 DIVISÃO 2: Engine e coleções
     private void aplicarRelacionamentos(Jogo jogo, JogoUpdateDTO dto) {
         if (dto.engine() != null) {
             jogo.setEngine(normalizarEngine(dto.engine()));
@@ -281,6 +284,10 @@ public class JogoService {
 
         if (dto.linguagens() != null) {
             jogo.setLinguagens(normalizarLinguagens(dto.linguagens()));
+        }
+
+        if (dto.plataformas() != null) {
+            jogo.setPlataformas(normalizarPlataformas(dto.plataformas()));
         }
     }
 
@@ -298,6 +305,12 @@ public class JogoService {
                 .collect(Collectors.toCollection(HashSet::new));
     }
 
+    private Set<Plataforma> normalizarPlataformas(Set<Plataforma> plataformas) {
+        return plataformas.stream()
+                .filter(Objects::nonNull)
+                .collect(Collectors.toCollection(HashSet::new));
+    }
+
     // 🔹 MAPPER
     private JogoResponseDTO toResponseDTO(Jogo jogo) {
         Set<String> nomesProtecoes = jogo.getProtecoes() == null ? new HashSet<>() :
@@ -306,12 +319,15 @@ public class JogoService {
         Set<String> linguagens = jogo.getLinguagens() == null ? new HashSet<>() :
                 new HashSet<>(jogo.getLinguagens());
 
+        Set<Plataforma> plataformas = jogo.getPlataformas() == null ? new HashSet<>() :
+                new HashSet<>(jogo.getPlataformas());
+
         return new JogoResponseDTO(
                 jogo.getId(),
                 jogo.getNome(),
                 jogo.getDescricao(),
                 jogo.getGenero(),
-                jogo.getPlataforma(),
+                plataformas,
                 jogo.getDataLancamento(),
                 jogo.getLinkDownload(),
                 jogo.getSite(),
