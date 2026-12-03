@@ -23,6 +23,8 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -145,6 +147,27 @@ class JogoServiceTest {
             assertThat(resultado.engine()).isEqualTo("Godot");
             assertThat(resultado.linguagens()).containsExactlyInAnyOrder("GDScript", "C#");
         }
+
+        @Test
+        @DisplayName("Deve salvar lista de plataformas ignorando valores nulos")
+        void deveSalvarListaDePlataformas() {
+            Set<Plataforma> plataformas = new HashSet<>(Arrays.asList(Plataforma.PC, Plataforma.MOBILE, null));
+            JogoCreateDTO dto = new JogoCreateDTO(
+                    "Jogo Multiplataforma", "Desc", null, plataformas, null, null, null,
+                    null, null, null, null, null, null, null, null
+            );
+
+            when(repository.existsByNomeIgnoreCase("Jogo Multiplataforma")).thenReturn(false);
+            when(repository.save(any(Jogo.class))).thenAnswer(i -> {
+                Jogo j = i.getArgument(0);
+                j.setId(16L);
+                return j;
+            });
+
+            JogoResponseDTO resultado = jogoService.criar(dto, admin);
+
+            assertThat(resultado.plataformas()).containsExactlyInAnyOrder(Plataforma.PC, Plataforma.MOBILE);
+        }
     }
 
     // =========================================================
@@ -206,7 +229,7 @@ class JogoServiceTest {
         @DisplayName("Deve atualizar diretamente se usuário for admin")
         void deveAtualizarDiretamenteSeAdmin() {
             JogoUpdateDTO dto = new JogoUpdateDTO(
-                    "Nome Editado Admin", null, null, null, null, null, null,
+                    "Nome Editado Admin", null, null, Set.of(Plataforma.PC, Plataforma.WEB), null, null, null,
                     "Unity", Set.of("C#", "HLSL"),
                     null, null, null, null, null, null
             );
@@ -218,6 +241,7 @@ class JogoServiceTest {
             JogoResponseDTO resultado = jogoService.atualizar(10L, dto, admin);
 
             assertThat(resultado.nome()).isEqualTo("Nome Editado Admin");
+            assertThat(resultado.plataformas()).containsExactlyInAnyOrder(Plataforma.PC, Plataforma.WEB);
             assertThat(resultado.engine()).isEqualTo("Unity");
             assertThat(resultado.linguagens()).containsExactlyInAnyOrder("C#", "HLSL");
             verify(repository).save(jogoPadrao);

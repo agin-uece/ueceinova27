@@ -15,7 +15,7 @@ public record JogoCreateDTO(
         @NotBlank @Size(max = 150) String nome,
         @Size(max = 1000) String descricao,
         GeneroJogo genero,
-        Plataforma plataforma,
+        Set<Plataforma> plataformas,
         LocalDate dataLancamento,
         @Size(max = 300) String linkDownload,
         @Size(max = 200) String site,

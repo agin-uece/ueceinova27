@@ -65,6 +65,13 @@ public class DatabaseSchemaFixRunner implements ApplicationRunner {
         } catch (Exception e) {
             log.warn("Aviso ao verificar coluna 'indexado' em 'busca_semantica': {}", e.getMessage());
         }
+
+        try {
+            jdbcTemplate.execute(MIGRACAO_PLATAFORMAS_JOGOS);
+            log.info("Verificação/migração de plataformas (jogos) concluída.");
+        } catch (Exception e) {
+            log.error("Falha na migração de plataformas de jogos; nada foi alterado: {}", e.getMessage());
+        }
     }
 
     /*
@@ -122,6 +129,43 @@ public class DatabaseSchemaFixRunner implements ApplicationRunner {
                   AND dados_novos::jsonb - 'vinculado' <> dados_novos::jsonb;
 
                 ALTER TABLE laboratorios DROP COLUMN vinculado;
+            END IF;
+        END $$;
+        """;
+
+    /*
+     * Migra a antiga coluna única "plataforma" da tabela "jogos" para a coleção "jogo_plataformas",
+     * ajusta solicitações pendentes de edição de JOGO (convertendo "plataforma" para "plataformas": [...])
+     * e remove a coluna legada. Atômico e idempotente.
+     */
+    private static final String MIGRACAO_PLATAFORMAS_JOGOS = """
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM information_schema.columns
+                       WHERE table_schema = current_schema() AND table_name = 'jogos' AND column_name = 'plataforma') THEN
+                INSERT INTO jogo_plataformas (jogo_id, plataforma)
+                SELECT j.id_game, j.plataforma
+                FROM jogos j
+                WHERE j.plataforma IS NOT NULL
+                  AND NOT EXISTS (
+                      SELECT 1 FROM jogo_plataformas jp
+                      WHERE jp.jogo_id = j.id_game AND jp.plataforma = j.plataforma
+                  );
+
+                UPDATE solicitacao_alteracao
+                SET dados_novos = (
+                    (dados_novos::jsonb - 'plataforma')
+                    || CASE
+                        WHEN jsonb_typeof(dados_novos::jsonb -> 'plataforma') = 'string'
+                            THEN jsonb_build_object('plataformas', jsonb_build_array(dados_novos::jsonb -> 'plataforma'))
+                        ELSE '{}'::jsonb
+                       END
+                )::text
+                WHERE entidade = 'JOGO' AND status = 'PENDENTE'
+                  AND dados_novos IS NOT NULL
+                  AND dados_novos::jsonb - 'plataforma' <> dados_novos::jsonb;
+
+                ALTER TABLE jogos DROP COLUMN plataforma;
             END IF;
         END $$;
         """;

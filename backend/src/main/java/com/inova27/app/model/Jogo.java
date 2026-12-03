@@ -37,8 +37,14 @@ public class Jogo {
     @Enumerated(EnumType.STRING)
     private GeneroJogo genero;//criar//OK//EDITAR//OK////EXPANDIDO//OK
 
+    @ElementCollection(targetClass = Plataforma.class)
+    @CollectionTable(
+            name = "jogo_plataformas",
+            joinColumns = @JoinColumn(name = "jogo_id")
+    )
     @Enumerated(EnumType.STRING)
-    private Plataforma plataforma;//criar//OK//EDITAR//OK////EXPANDIDO//OK
+    @Column(name = "plataforma")
+    private Set<Plataforma> plataformas = new HashSet<>();//criar//OK//EDITAR//OK////EXPANDIDO//OK
 
     @Column(name = "data_lancamento")
     private LocalDate dataLancamento;//criar//OK//EDITAR//OK////EXPANDIDO//OK
