@@ -10,6 +10,7 @@ import {
     CheckCircle2, AlertCircle
 } from "lucide-react";
 import { useSecureAction } from "@/hooks/useSecureAction";
+import { useHouveAlteracao } from "@/hooks/useHouveAlteracao";
 
 // Opções baseadas no Enum Papel do Backend
 const PAPEL_OPCOES = ["ALUNO", "PESQUISADOR", "SERVIDOR", "PROFESSOR", "PERSONALIDADE", "EX_ALUNO"];
@@ -52,6 +53,9 @@ function EditarPessoaForm() {
         laboratorioId: "" as string | number
     });
 
+    // Só habilita "salvar" quando algo mudou em relação ao que veio do servidor
+    const { houveAlteracao, redefinirBase } = useHouveAlteracao(formData);
+
     // Estados para controle dos campos de busca
     const [buscaS, setBuscaS] = useState("");
     const [dropSAberto, setDropSAberto] = useState(false);
@@ -86,7 +90,7 @@ function EditarPessoaForm() {
                 if (resPessoa.ok) {
                     const data = await resPessoa.json();
                     
-                    setFormData({
+                    const carregado = {
                         nome: data.nome || "",
                         telefone: data.telefone || "",
                         areaPesquisa: data.areaPesquisa || "",
@@ -104,7 +108,9 @@ function EditarPessoaForm() {
                         startupIds: data.startupIds || [],
                         protecaoIds: data.protecaoIds || [],
                         laboratorioId: data.laboratorioId || ""
-                    });
+                    };
+                    setFormData(carregado);
+                    redefinirBase(carregado);
                 } else {
                     setFeedback({ type: "error", message: "Não foi possível carregar este cadastro." });
                 }
@@ -117,7 +123,7 @@ function EditarPessoaForm() {
         };
 
         carregarTudo();
-    }, [id]);
+    }, [id, redefinirBase]);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
         setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
@@ -151,6 +157,7 @@ function EditarPessoaForm() {
 
         // 2. Callback em caso de sucesso
         const onSucesso = () => {
+            redefinirBase(formData);
             setFeedback({
                 type: "success",
                 message: "Dados do talento atualizados com sucesso!"
@@ -373,7 +380,7 @@ function EditarPessoaForm() {
                             </div>
                         </section>
 
-                        <button type="submit" disabled={isSaving} className="w-full py-4 bg-indigo-900 hover:bg-indigo-600 text-white font-black rounded-2xl shadow-xl transition-all flex items-center justify-center gap-2 uppercase text-xs tracking-widest">
+                        <button type="submit" disabled={isSaving || !houveAlteracao} title={!houveAlteracao ? "Nenhuma alteração para salvar" : undefined} className="w-full py-4 bg-indigo-900 hover:bg-indigo-600 text-white font-black rounded-2xl shadow-xl transition-all flex items-center justify-center gap-2 uppercase text-xs tracking-widest disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-indigo-900">
                             {isSaving ? <Loader2 className="animate-spin" size={18} /> : <Save size={18} />} Salvar Alterações
                         </button>
                     </div>

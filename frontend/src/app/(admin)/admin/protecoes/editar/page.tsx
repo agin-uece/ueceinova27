@@ -7,6 +7,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Shield, Save, AlertCircle, CheckCircle2, ArrowLeft, Loader2, FileText, Info } from "lucide-react";
 import Link from "next/link";
 import { useSecureAction } from "@/hooks/useSecureAction";
+import { useHouveAlteracao } from "@/hooks/useHouveAlteracao";
 import { FormGroup } from "@/components/ui/FormGroup";
 
 const NATUREZAS = ["PATENTE", "SOFTWARE", "DESENHO_INDUSTRIAL"];
@@ -76,6 +77,9 @@ function FormularioEdicaoProtecao() {
     infoExtra: "",
   });
 
+  // Só habilita "atualizar" quando algo mudou em relação ao que veio do servidor
+  const { houveAlteracao, redefinirBase } = useHouveAlteracao({ formData, inventoresStr, autoresStr });
+
   const campos = CAMPOS[formData.natureza] ?? CAMPOS["PATENTE"];
   const tiposDisponiveis = TIPOS_PROTECAO_POR_NATUREZA[formData.natureza] || [];
 
@@ -98,7 +102,7 @@ function FormularioEdicaoProtecao() {
         if (res.ok) {
           const data = await res.json();
 
-          setFormData({
+          const carregado = {
             nome: data.nome || "",
             resumo: data.resumo || "",
             natureza: data.natureza || "PATENTE",
@@ -111,10 +115,14 @@ function FormularioEdicaoProtecao() {
             aplicacao: data.aplicacao || "",
             area: data.area || "",
             infoExtra: data.infoExtra || "",
-          });
+          };
+          const inventores = Array.isArray(data.inventores) ? data.inventores.join(", ") : "";
+          const autores = Array.isArray(data.autores) ? data.autores.join(", ") : "";
 
-          if (Array.isArray(data.inventores)) setInventoresStr(data.inventores.join(", "));
-          if (Array.isArray(data.autores)) setAutoresStr(data.autores.join(", "));
+          setFormData(carregado);
+          setInventoresStr(inventores);
+          setAutoresStr(autores);
+          redefinirBase({ formData: carregado, inventoresStr: inventores, autoresStr: autores });
         } else {
           setFeedback({ type: "error", message: "Proteção não encontrada." });
         }
@@ -126,7 +134,7 @@ function FormularioEdicaoProtecao() {
     };
 
     checkAuthAndFetchData();
-  }, [protecaoId, router]);
+  }, [protecaoId, router, redefinirBase]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -178,6 +186,7 @@ function FormularioEdicaoProtecao() {
     });
 
     if (result.success) {
+      redefinirBase({ formData, inventoresStr, autoresStr });
       setFeedback({
         type: "success",
         message: "Proteção atualizada com sucesso!"
@@ -461,8 +470,9 @@ function FormularioEdicaoProtecao() {
         <div className="pt-6 flex justify-end">
           <button
             type="submit"
-            disabled={isSaving}
-            className="flex items-center gap-3 bg-purple-700 hover:bg-purple-800 text-white px-10 py-4 rounded-2xl font-black uppercase text-xs tracking-widest shadow-xl shadow-purple-100 transition-all disabled:opacity-50"
+            disabled={isSaving || !houveAlteracao}
+            title={!houveAlteracao ? "Nenhuma alteração para salvar" : undefined}
+            className="flex items-center gap-3 bg-purple-700 hover:bg-purple-800 text-white px-10 py-4 rounded-2xl font-black uppercase text-xs tracking-widest shadow-xl shadow-purple-100 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-purple-700"
           >
             {isSaving
               ? <><Loader2 className="animate-spin" size={20} /> Atualizando...</>

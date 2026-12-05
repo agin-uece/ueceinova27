@@ -6,11 +6,13 @@ import {
     Image as ImageIcon, Check, Layers, Loader2, AlertCircle
 } from "lucide-react";
 import { FormGroup } from "@/components/ui/FormGroup";
+import { useHouveAlteracao } from "@/hooks/useHouveAlteracao";
 import { Incubacao } from "@/types/entidades";
 
 interface StartupFormProps {
     initialData?: any;
-    onSubmit: (payload: any) => void;
+    // Pode devolver se salvou (edição), para zerar o controle de alterações
+    onSubmit: (payload: any) => void | Promise<boolean | void>;
     isLoading: boolean;
 }
 
@@ -81,6 +83,9 @@ export function StartupForm({ initialData, onSubmit, isLoading }: StartupFormPro
         pessoasIds: initialData?.pessoasIds || ([] as number[])
     });
 
+    const { houveAlteracao, redefinirBase } = useHouveAlteracao(formData);
+    const semAlteracoes = Boolean(initialData) && !houveAlteracao;
+
     const [cnpjErro, setCnpjErro] = useState<string | null>(null);
     const [dataErro, setDataErro] = useState<string | null>(null);
     const [incubacaoErro, setIncubacaoErro] = useState<string | null>(null);
@@ -140,7 +145,7 @@ export function StartupForm({ initialData, onSubmit, isLoading }: StartupFormPro
         }
     };
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
         let temErro = false;
@@ -175,7 +180,8 @@ export function StartupForm({ initialData, onSubmit, isLoading }: StartupFormPro
             incubacaoId: formData.incubacaoId,
         };
 
-        onSubmit(payload);
+        const salvou = await onSubmit(payload);
+        if (salvou) redefinirBase(formData);
     };
 
     return (
@@ -350,8 +356,9 @@ export function StartupForm({ initialData, onSubmit, isLoading }: StartupFormPro
                 </section>
 
                 <button
-                    type="submit" disabled={isLoading}
-                    className="w-full py-5 bg-red-600 hover:bg-red-700 text-white font-black rounded-[24px] shadow-xl shadow-red-100 transition-all uppercase text-xs tracking-widest flex items-center justify-center gap-2 disabled:opacity-50"
+                    type="submit" disabled={isLoading || semAlteracoes}
+                    title={semAlteracoes ? "Nenhuma alteração para salvar" : undefined}
+                    className="w-full py-5 bg-red-600 hover:bg-red-700 text-white font-black rounded-[24px] shadow-xl shadow-red-100 transition-all uppercase text-xs tracking-widest flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                     {isLoading ? <Loader2 className="animate-spin" size={18} /> : <Save size={18} />}
                     {initialData ? "Salvar Alterações" : "Salvar Startup"}
