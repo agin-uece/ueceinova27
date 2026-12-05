@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Users, Rocket, Beaker, Gamepad2, Briefcase, Mail, ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-react';
 import { HoverCircleTitle } from './home/HoverCircleTitle';
+import { AcessarPlataformaLink } from './AcessarPlataformaLink';
 
 // Array de dados centralizado
 const EXPLORE_ITEMS = [
@@ -140,12 +141,11 @@ export function ExploreSection() {
               Site oficial da AGIN
               <ArrowUpRight size={15} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </a>
-            <Link
-              href="/login"
+            <AcessarPlataformaLink
               className="inline-flex items-center justify-center bg-orange-500 hover:bg-orange-600 text-white text-sm font-medium py-3 px-7 rounded-full transition-colors"
             >
               Acessar Plataforma
-            </Link>
+            </AcessarPlataformaLink>
           </div>
         </div>
       </div>
