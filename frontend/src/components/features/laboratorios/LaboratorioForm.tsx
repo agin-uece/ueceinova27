@@ -24,6 +24,15 @@ const CAMPUS_OPCOES = [
     "Fazenda Experimental (Guaiúba): Estrada do Tamboatá, s/n - Centro"
 ];
 
+// Máscara de telefone: (85) 3101-0000 ou (85) 99999-0000 — no máximo 11 dígitos
+const formatarTelefone = (valor: string) => {
+    const digitos = valor.replace(/\D/g, "").slice(0, 11);
+    if (digitos.length <= 2) return digitos.length ? `(${digitos}` : "";
+    if (digitos.length <= 6) return `(${digitos.slice(0, 2)}) ${digitos.slice(2)}`;
+    if (digitos.length <= 10) return `(${digitos.slice(0, 2)}) ${digitos.slice(2, 6)}-${digitos.slice(6)}`;
+    return `(${digitos.slice(0, 2)}) ${digitos.slice(2, 7)}-${digitos.slice(7)}`;
+};
+
 interface LaboratorioFormProps {
     initialData?: any;
     onSubmit: (payload: any) => void;
@@ -226,7 +235,7 @@ export function LaboratorioForm({ initialData, onSubmit, isLoading }: Laboratori
                                 <input type="email" name="email" value={formData.email} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-gray-100 bg-gray-50 focus:ring-2 focus:ring-blue-500 outline-none" placeholder="contato@lab.uece.br" />
                             </FormGroup>
                             <FormGroup label="Telefone">
-                                <input type="text" name="telefone" value={formData.telefone} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-gray-100 bg-gray-50 focus:ring-2 focus:ring-blue-500 outline-none" placeholder="(85) 3101-0000" />
+                                <input type="tel" name="telefone" inputMode="numeric" maxLength={15} value={formData.telefone} onChange={(e) => setFormData(prev => ({ ...prev, telefone: formatarTelefone(e.target.value) }))} className="w-full px-4 py-3 rounded-xl border border-gray-100 bg-gray-50 focus:ring-2 focus:ring-blue-500 outline-none" placeholder="(85) 3101-0000" />
                             </FormGroup>
                         </div>
 
