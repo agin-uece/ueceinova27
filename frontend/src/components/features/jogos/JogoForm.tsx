@@ -40,6 +40,8 @@ const ESTAGIO_OPCOES: Opcao[] = [
 
 const DATA_ISO = /^\d{4}-\d{2}-\d{2}$/;
 
+const MAX_LINGUAGEM_CHARS = 50;
+
 // Data de hoje no fuso local (toISOString usa UTC e adiantaria o dia à noite no Brasil)
 function hojeLocal(): string {
     const d = new Date();
@@ -122,7 +124,7 @@ export function JogoForm({ initialData, onSubmit, isLoading }: JogoFormProps) {
         const texto = valorBruto ?? linguagemInput;
         const novas = texto
             .split(",")
-            .map((l) => l.trim())
+            .map((l) => l.trim().slice(0, MAX_LINGUAGEM_CHARS))
             .filter((l) => l.length > 0);
 
         if (novas.length === 0) return;
@@ -164,7 +166,8 @@ export function JogoForm({ initialData, onSubmit, isLoading }: JogoFormProps) {
         const pendentes = linguagemInput
             .split(",")
             .map((l) => l.trim())
-            .filter((l) => l.length > 0);
+            .filter((l) => l.length > 0)
+            .slice(0, MAX_LINGUAGEM_CHARS);
 
         const existentesLower = new Set(linguagens.map((item) => item.toLowerCase()));
         const linguagensFinais = [
@@ -317,6 +320,7 @@ export function JogoForm({ initialData, onSubmit, isLoading }: JogoFormProps) {
                             <input
                                 type="text"
                                 value={linguagemInput}
+                                maxLength={MAX_LINGUAGEM_CHARS}
                                 onChange={(e) => setLinguagemInput(e.target.value)}
                                 onKeyDown={handleLinguagemKeyDown}
                                 className="flex-1 px-4 py-3 rounded-xl border border-gray-100 bg-gray-50 focus:ring-2 focus:ring-orange-500 outline-none transition-all text-sm"
@@ -331,6 +335,9 @@ export function JogoForm({ initialData, onSubmit, isLoading }: JogoFormProps) {
                                 Adicionar
                             </button>
                         </div>
+                        <p className="text-right text-[10px] font-bold text-gray-400">
+                            {linguagemInput.length}/{MAX_LINGUAGEM_CHARS}
+                        </p>
 
                         {linguagens.length > 0 && (
                             <div className="flex flex-wrap gap-2 pt-1">
