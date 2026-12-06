@@ -5,10 +5,37 @@ import { Info, ImageIcon, Layers, Globe, Save, Loader2, Plus, X } from "lucide-r
 import { FormGroup } from "@/components/ui/FormGroup";
 import { FaixaEtariaSelect } from "./FaixaEtariaSelect";
 
-const GENERO_OPCOES = ["Ação", "Aventura", "RPG", "Estratégia", "Esporte", "Simulação"];
-const PLATAFORMA_OPCOES = ["PC", "Mobile", "Console", "Web", "Jogo Físico"];
-const TIPO_JOGO_OPCOES = ["Eletrônico", "Físico", "Híbrido", "Mecânico", "Realidade Virtual", "Realidade Aumentada"];
-const ESTAGIO_OPCOES = ["Em Desenvolvimento", "Finalizado", "Interrompido"];
+// value = constante do enum no backend (GeneroJogo, Plataforma, TipoJogo, EstagioDesenvolvimento); label = texto exibido
+type Opcao = { value: string; label: string };
+
+const GENERO_OPCOES: Opcao[] = [
+    { value: "ACAO", label: "Ação" },
+    { value: "AVENTURA", label: "Aventura" },
+    { value: "RPG", label: "RPG" },
+    { value: "ESTRATEGIA", label: "Estratégia" },
+    { value: "ESPORTE", label: "Esporte" },
+    { value: "SIMULACAO", label: "Simulação" },
+];
+const PLATAFORMA_OPCOES: Opcao[] = [
+    { value: "PC", label: "PC" },
+    { value: "MOBILE", label: "Mobile" },
+    { value: "CONSOLE", label: "Console" },
+    { value: "WEB", label: "Web" },
+    { value: "JOGO_FISICO", label: "Jogo Físico" },
+];
+const TIPO_JOGO_OPCOES: Opcao[] = [
+    { value: "ELETRONICO", label: "Eletrônico" },
+    { value: "FISICO", label: "Físico" },
+    { value: "HIBRIDO", label: "Híbrido" },
+    { value: "MECANICO", label: "Mecânico" },
+    { value: "REALIDADE_VIRTUAL", label: "Realidade Virtual" },
+    { value: "REALIDADE_AUMENTADA", label: "Realidade Aumentada" },
+];
+const ESTAGIO_OPCOES: Opcao[] = [
+    { value: "EM_DESENVOLVIMENTO", label: "Em Desenvolvimento" },
+    { value: "FINALIZADO", label: "Finalizado" },
+    { value: "INTERROMPIDO", label: "Interrompido" },
+];
 
 const DATA_ISO = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -208,13 +235,13 @@ export function JogoForm({ initialData, onSubmit, isLoading }: JogoFormProps) {
                         <FormGroup label="Gênero">
                             <select name="genero" value={formData.genero} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-gray-100 bg-gray-50 outline-none">
                                 <option value="">Selecione...</option>
-                                {GENERO_OPCOES.map(op => <option key={op} value={op}>{op}</option>)}
+                                {GENERO_OPCOES.map(op => <option key={op.value} value={op.value}>{op.label}</option>)}
                             </select>
                         </FormGroup>
                         <FormGroup label="Tipo">
                             <select name="tipoJogo" value={formData.tipoJogo} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-gray-100 bg-gray-50 outline-none">
                                 <option value="">Selecione...</option>
-                                {TIPO_JOGO_OPCOES.map(op => <option key={op} value={op}>{op.replace(/_/g, " ")}</option>)}
+                                {TIPO_JOGO_OPCOES.map(op => <option key={op.value} value={op.value}>{op.label}</option>)}
                             </select>
                         </FormGroup>
                         <FormGroup label="Faixa Etária">
@@ -259,7 +286,7 @@ export function JogoForm({ initialData, onSubmit, isLoading }: JogoFormProps) {
                         <FormGroup label="Estágio Atual">
                             <select name="estagioDesenvolvimento" value={formData.estagioDesenvolvimento} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-gray-100 bg-gray-50 outline-none">
                                 <option value="">Selecione...</option>
-                                {ESTAGIO_OPCOES.map(op => <option key={op} value={op}>{op.replace(/_/g, " ")}</option>)}
+                                {ESTAGIO_OPCOES.map(op => <option key={op.value} value={op.value}>{op.label}</option>)}
                             </select>
                         </FormGroup>
                         <FormGroup label="Engine Utilizada">
@@ -356,7 +383,7 @@ export function JogoForm({ initialData, onSubmit, isLoading }: JogoFormProps) {
                         <FormGroup label="Plataforma">
                             <select name="plataforma" value={formData.plataforma} onChange={handleChange} className="w-full py-2 border-b border-gray-100 outline-none font-medium">
                                 <option value="">Selecione</option>
-                                {PLATAFORMA_OPCOES.map(op => <option key={op} value={op}>{op.replace(/_/g, " ")}</option>)}
+                                {PLATAFORMA_OPCOES.map(op => <option key={op.value} value={op.value}>{op.label}</option>)}
                             </select>
                         </FormGroup>
                         <FormGroup label="Link Download">
