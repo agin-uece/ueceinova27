@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Info, MapPin, ImageIcon, Clock, Check, Save, Loader2, Globe, Layers, AlertCircle } from "lucide-react";
 import { FormGroup } from "@/components/ui/FormGroup";
+import { useHouveAlteracao } from "@/hooks/useHouveAlteracao";
 
 const NATUREZA_OPCOES = ["ENSINO", "PESQUISA", "EXTENSAO"];
 
@@ -24,9 +25,19 @@ const CAMPUS_OPCOES = [
     "Fazenda Experimental (Guaiúba): Estrada do Tamboatá, s/n - Centro"
 ];
 
+// Máscara de telefone: (85) 3101-0000 ou (85) 99999-0000 — no máximo 11 dígitos
+const formatarTelefone = (valor: string) => {
+    const digitos = valor.replace(/\D/g, "").slice(0, 11);
+    if (digitos.length <= 2) return digitos.length ? `(${digitos}` : "";
+    if (digitos.length <= 6) return `(${digitos.slice(0, 2)}) ${digitos.slice(2)}`;
+    if (digitos.length <= 10) return `(${digitos.slice(0, 2)}) ${digitos.slice(2, 6)}-${digitos.slice(6)}`;
+    return `(${digitos.slice(0, 2)}) ${digitos.slice(2, 7)}-${digitos.slice(7)}`;
+};
+
 interface LaboratorioFormProps {
     initialData?: any;
-    onSubmit: (payload: any) => void;
+    // Pode devolver se salvou (edição), para zerar o controle de alterações
+    onSubmit: (payload: any) => void | Promise<boolean | void>;
     isLoading: boolean;
 }
 
@@ -73,6 +84,9 @@ export function LaboratorioForm({ initialData, onSubmit, isLoading }: Laboratori
         qtdPosDoc: initialData?.qtdPosDoc ?? 0,
     });
 
+    const { houveAlteracao, redefinirBase } = useHouveAlteracao(formData);
+    const semAlteracoes = Boolean(initialData) && !houveAlteracao;
+
     // Validação em tempo real: bloqueia abertura >= fechamento quando ambos estão preenchidos
     const horarioInvalido = Boolean(
         formData.horarioAbertura &&
@@ -105,7 +119,7 @@ export function LaboratorioForm({ initialData, onSubmit, isLoading }: Laboratori
         });
     };
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
         // Impede o envio caso os horários estejam inconsistentes
@@ -136,7 +150,8 @@ export function LaboratorioForm({ initialData, onSubmit, isLoading }: Laboratori
             horarioFechamento: formatarHorario(formData.horarioFechamento),
         };
 
-        onSubmit(payload);
+        const salvou = await onSubmit(payload);
+        if (salvou) redefinirBase(formData);
     };
 
     return (
@@ -226,7 +241,7 @@ export function LaboratorioForm({ initialData, onSubmit, isLoading }: Laboratori
                                 <input type="email" name="email" value={formData.email} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-gray-100 bg-gray-50 focus:ring-2 focus:ring-blue-500 outline-none" placeholder="contato@lab.uece.br" />
                             </FormGroup>
                             <FormGroup label="Telefone">
-                                <input type="text" name="telefone" value={formData.telefone} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-gray-100 bg-gray-50 focus:ring-2 focus:ring-blue-500 outline-none" placeholder="(85) 3101-0000" />
+                                <input type="tel" name="telefone" inputMode="numeric" maxLength={15} value={formData.telefone} onChange={(e) => setFormData(prev => ({ ...prev, telefone: formatarTelefone(e.target.value) }))} className="w-full px-4 py-3 rounded-xl border border-gray-100 bg-gray-50 focus:ring-2 focus:ring-blue-500 outline-none" placeholder="(85) 3101-0000" />
                             </FormGroup>
                         </div>
 
@@ -415,7 +430,8 @@ export function LaboratorioForm({ initialData, onSubmit, isLoading }: Laboratori
 
                 <button
                     type="submit"
-                    disabled={isLoading || erroHorario}
+                    disabled={isLoading || erroHorario || semAlteracoes}
+                    title={semAlteracoes ? "Nenhuma alteração para salvar" : undefined}
                     className="w-full py-5 bg-blue-600 hover:bg-blue-700 text-white font-black rounded-3xl shadow-xl shadow-blue-100 transition-all flex items-center justify-center gap-2 uppercase tracking-widest text-xs border border-transparent disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                     {isLoading ? <Loader2 className="animate-spin" size={18} /> : <Save size={18} />}

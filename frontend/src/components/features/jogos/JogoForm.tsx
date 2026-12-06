@@ -3,14 +3,44 @@
 import { useState } from "react";
 import { Info, ImageIcon, Layers, Globe, Save, Loader2, Plus, X } from "lucide-react";
 import { FormGroup } from "@/components/ui/FormGroup";
+import { useHouveAlteracao } from "@/hooks/useHouveAlteracao";
 import { FaixaEtariaSelect } from "./FaixaEtariaSelect";
 
-const GENERO_OPCOES = ["Ação", "Aventura", "RPG", "Estratégia", "Esporte", "Simulação"];
-const PLATAFORMA_OPCOES = ["PC", "Mobile", "Console", "Web", "Jogo Físico"];
-const TIPO_JOGO_OPCOES = ["Eletrônico", "Físico", "Híbrido", "Mecânico", "Realidade Virtual", "Realidade Aumentada"];
-const ESTAGIO_OPCOES = ["Em Desenvolvimento", "Finalizado", "Interrompido"];
+// value = constante do enum no backend (GeneroJogo, Plataforma, TipoJogo, EstagioDesenvolvimento); label = texto exibido
+type Opcao = { value: string; label: string };
+
+const GENERO_OPCOES: Opcao[] = [
+    { value: "ACAO", label: "Ação" },
+    { value: "AVENTURA", label: "Aventura" },
+    { value: "RPG", label: "RPG" },
+    { value: "ESTRATEGIA", label: "Estratégia" },
+    { value: "ESPORTE", label: "Esporte" },
+    { value: "SIMULACAO", label: "Simulação" },
+];
+const PLATAFORMA_OPCOES: Opcao[] = [
+    { value: "PC", label: "PC" },
+    { value: "MOBILE", label: "Mobile" },
+    { value: "CONSOLE", label: "Console" },
+    { value: "WEB", label: "Web" },
+    { value: "JOGO_FISICO", label: "Jogo Físico" },
+];
+const TIPO_JOGO_OPCOES: Opcao[] = [
+    { value: "ELETRONICO", label: "Eletrônico" },
+    { value: "FISICO", label: "Físico" },
+    { value: "HIBRIDO", label: "Híbrido" },
+    { value: "MECANICO", label: "Mecânico" },
+    { value: "REALIDADE_VIRTUAL", label: "Realidade Virtual" },
+    { value: "REALIDADE_AUMENTADA", label: "Realidade Aumentada" },
+];
+const ESTAGIO_OPCOES: Opcao[] = [
+    { value: "EM_DESENVOLVIMENTO", label: "Em Desenvolvimento" },
+    { value: "FINALIZADO", label: "Finalizado" },
+    { value: "INTERROMPIDO", label: "Interrompido" },
+];
 
 const DATA_ISO = /^\d{4}-\d{2}-\d{2}$/;
+
+const MAX_LINGUAGEM_CHARS = 50;
 
 // Data de hoje no fuso local (toISOString usa UTC e adiantaria o dia à noite no Brasil)
 function hojeLocal(): string {
@@ -46,7 +76,8 @@ function validarDatas(inicio: string, lancamento: string, hoje: string): ErrosDa
 
 interface JogoFormProps {
     initialData?: any;
-    onSubmit: (data: any) => void;
+    // Pode devolver se salvou (edição), para zerar o controle de alterações
+    onSubmit: (data: any) => void | Promise<boolean | void>;
     isLoading: boolean;
 }
 
@@ -76,6 +107,9 @@ export function JogoForm({ initialData, onSubmit, isLoading }: JogoFormProps) {
         faixaEtaria: initialData?.faixaEtaria || "",
     });
 
+    const { houveAlteracao, redefinirBase } = useHouveAlteracao({ formData, criadoresStr, linguagens });
+    const semAlteracoes = Boolean(initialData) && !houveAlteracao;
+
     const hoje = hojeLocal();
     const errosDatas = validarDatas(formData.anoDesenvolvimento, formData.dataLancamento, hoje);
     const inicioDesenvolvimentoMin = DATA_ISO.test(formData.anoDesenvolvimento)
@@ -90,7 +124,7 @@ export function JogoForm({ initialData, onSubmit, isLoading }: JogoFormProps) {
         const texto = valorBruto ?? linguagemInput;
         const novas = texto
             .split(",")
-            .map((l) => l.trim())
+            .map((l) => l.trim().slice(0, MAX_LINGUAGEM_CHARS))
             .filter((l) => l.length > 0);
 
         if (novas.length === 0) return;
@@ -114,7 +148,7 @@ export function JogoForm({ initialData, onSubmit, isLoading }: JogoFormProps) {
         setLinguagens((prev) => prev.filter((l) => l !== lingParaRemover));
     };
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
         // Datas inválidas não seguem para o backend; a mensagem já aparece abaixo do campo
@@ -132,7 +166,8 @@ export function JogoForm({ initialData, onSubmit, isLoading }: JogoFormProps) {
         const pendentes = linguagemInput
             .split(",")
             .map((l) => l.trim())
-            .filter((l) => l.length > 0);
+            .filter((l) => l.length > 0)
+            .slice(0, MAX_LINGUAGEM_CHARS);
 
         const existentesLower = new Set(linguagens.map((item) => item.toLowerCase()));
         const linguagensFinais = [
@@ -154,7 +189,8 @@ export function JogoForm({ initialData, onSubmit, isLoading }: JogoFormProps) {
                 .filter((c: string) => c !== ""),
         };
 
-        onSubmit(payloadLimpo);
+        const salvou = await onSubmit(payloadLimpo);
+        if (salvou) redefinirBase({ formData, criadoresStr, linguagens });
     };
 
     return (
@@ -208,13 +244,13 @@ export function JogoForm({ initialData, onSubmit, isLoading }: JogoFormProps) {
                         <FormGroup label="Gênero">
                             <select name="genero" value={formData.genero} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-gray-100 bg-gray-50 outline-none">
                                 <option value="">Selecione...</option>
-                                {GENERO_OPCOES.map(op => <option key={op} value={op}>{op}</option>)}
+                                {GENERO_OPCOES.map(op => <option key={op.value} value={op.value}>{op.label}</option>)}
                             </select>
                         </FormGroup>
                         <FormGroup label="Tipo">
                             <select name="tipoJogo" value={formData.tipoJogo} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-gray-100 bg-gray-50 outline-none">
                                 <option value="">Selecione...</option>
-                                {TIPO_JOGO_OPCOES.map(op => <option key={op} value={op}>{op.replace(/_/g, " ")}</option>)}
+                                {TIPO_JOGO_OPCOES.map(op => <option key={op.value} value={op.value}>{op.label}</option>)}
                             </select>
                         </FormGroup>
                         <FormGroup label="Faixa Etária">
@@ -259,7 +295,7 @@ export function JogoForm({ initialData, onSubmit, isLoading }: JogoFormProps) {
                         <FormGroup label="Estágio Atual">
                             <select name="estagioDesenvolvimento" value={formData.estagioDesenvolvimento} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-gray-100 bg-gray-50 outline-none">
                                 <option value="">Selecione...</option>
-                                {ESTAGIO_OPCOES.map(op => <option key={op} value={op}>{op.replace(/_/g, " ")}</option>)}
+                                {ESTAGIO_OPCOES.map(op => <option key={op.value} value={op.value}>{op.label}</option>)}
                             </select>
                         </FormGroup>
                         <FormGroup label="Engine Utilizada">
@@ -284,6 +320,7 @@ export function JogoForm({ initialData, onSubmit, isLoading }: JogoFormProps) {
                             <input
                                 type="text"
                                 value={linguagemInput}
+                                maxLength={MAX_LINGUAGEM_CHARS}
                                 onChange={(e) => setLinguagemInput(e.target.value)}
                                 onKeyDown={handleLinguagemKeyDown}
                                 className="flex-1 px-4 py-3 rounded-xl border border-gray-100 bg-gray-50 focus:ring-2 focus:ring-orange-500 outline-none transition-all text-sm"
@@ -298,6 +335,9 @@ export function JogoForm({ initialData, onSubmit, isLoading }: JogoFormProps) {
                                 Adicionar
                             </button>
                         </div>
+                        <p className="text-right text-[10px] font-bold text-gray-400">
+                            {linguagemInput.length}/{MAX_LINGUAGEM_CHARS}
+                        </p>
 
                         {linguagens.length > 0 && (
                             <div className="flex flex-wrap gap-2 pt-1">
@@ -356,7 +396,7 @@ export function JogoForm({ initialData, onSubmit, isLoading }: JogoFormProps) {
                         <FormGroup label="Plataforma">
                             <select name="plataforma" value={formData.plataforma} onChange={handleChange} className="w-full py-2 border-b border-gray-100 outline-none font-medium">
                                 <option value="">Selecione</option>
-                                {PLATAFORMA_OPCOES.map(op => <option key={op} value={op}>{op.replace(/_/g, " ")}</option>)}
+                                {PLATAFORMA_OPCOES.map(op => <option key={op.value} value={op.value}>{op.label}</option>)}
                             </select>
                         </FormGroup>
                         <FormGroup label="Link Download">
@@ -370,8 +410,9 @@ export function JogoForm({ initialData, onSubmit, isLoading }: JogoFormProps) {
 
                 <button
                     type="submit"
-                    disabled={isLoading}
-                    className="w-full py-5 bg-orange-500 hover:bg-orange-600 text-white font-black rounded-3xl shadow-xl shadow-orange-100 transition-all flex items-center justify-center gap-2 uppercase tracking-widest text-xs disabled:opacity-50"
+                    disabled={isLoading || semAlteracoes}
+                    title={semAlteracoes ? "Nenhuma alteração para salvar" : undefined}
+                    className="w-full py-5 bg-orange-500 hover:bg-orange-600 text-white font-black rounded-3xl shadow-xl shadow-orange-100 transition-all flex items-center justify-center gap-2 uppercase tracking-widest text-xs disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                     {isLoading ? <Loader2 className="animate-spin" /> : <Save size={18} />}
                     {initialData ? "Atualizar Jogo" : "Cadastrar Jogo"}

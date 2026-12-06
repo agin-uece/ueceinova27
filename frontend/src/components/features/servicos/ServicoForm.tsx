@@ -6,10 +6,12 @@ import {
     Mail, Phone, Save, Loader2, Search, X, AlertCircle 
 } from "lucide-react";
 import { FormGroup } from "@/components/ui/FormGroup";
+import { useHouveAlteracao } from "@/hooks/useHouveAlteracao";
 
 interface ServicoFormProps {
     initialData?: any;
-    onSubmit: (payload: any) => void;
+    // Pode devolver se salvou (edição), para zerar o controle de alterações
+    onSubmit: (payload: any) => void | Promise<boolean | void>;
     isLoading: boolean;
 }
 
@@ -27,6 +29,9 @@ export function ServicoForm({ initialData, onSubmit, isLoading }: ServicoFormPro
         email: initialData?.email || "",
         telefone: initialData?.telefone || ""
     });
+
+    const { houveAlteracao, redefinirBase } = useHouveAlteracao(formData);
+    const semAlteracoes = Boolean(initialData) && !houveAlteracao;
 
     useEffect(() => {
         const buscarLaboratorios = async () => {
@@ -61,10 +66,12 @@ export function ServicoForm({ initialData, onSubmit, isLoading }: ServicoFormPro
                 .map((lab) => lab.id);
 
             if (idsMapeados.length > 0) {
+                // Ajuste automático dos dados carregados: passa a ser a nova base de comparação
                 setFormData((prev) => ({ ...prev, prestadoresIds: idsMapeados }));
+                redefinirBase((base) => ({ ...base, prestadoresIds: idsMapeados }));
             }
         }
-    }, [laboratorios, initialData?.prestadoresNomes, formData.prestadoresIds.length]);
+    }, [laboratorios, initialData?.prestadoresNomes, formData.prestadoresIds.length, redefinirBase]);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
@@ -81,13 +88,14 @@ export function ServicoForm({ initialData, onSubmit, isLoading }: ServicoFormPro
         });
     };
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (formData.prestadoresIds.length === 0) {
             setErroPrestador(true);
             return;
         }
-        onSubmit(formData);
+        const salvou = await onSubmit(formData);
+        if (salvou) redefinirBase(formData);
     };
 
     const laboratoriosDisponiveis = laboratorios.filter((lab) => 
@@ -230,8 +238,9 @@ export function ServicoForm({ initialData, onSubmit, isLoading }: ServicoFormPro
 
                 <button
                     type="submit"
-                    disabled={isLoading}
-                    className="w-full py-5 bg-teal-600 hover:bg-teal-700 text-white font-black rounded-[24px] shadow-xl shadow-teal-100 transition-all uppercase text-xs tracking-widest flex items-center justify-center gap-2 disabled:opacity-50"
+                    disabled={isLoading || semAlteracoes}
+                    title={semAlteracoes ? "Nenhuma alteração para salvar" : undefined}
+                    className="w-full py-5 bg-teal-600 hover:bg-teal-700 text-white font-black rounded-[24px] shadow-xl shadow-teal-100 transition-all uppercase text-xs tracking-widest flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                     {isLoading ? <Loader2 className="animate-spin" size={18} /> : <Save size={18} />} 
                     {initialData ? "Salvar Alterações" : "Salvar Serviço"}

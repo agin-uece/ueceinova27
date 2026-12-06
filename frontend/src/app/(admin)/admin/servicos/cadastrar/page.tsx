@@ -4,7 +4,7 @@ import { apiFetch } from "@/lib/api";
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Wrench, XCircle, CheckCircle2, AlertCircle } from "lucide-react";
+import { ArrowLeft, Wrench, XCircle, CheckCircle2, AlertCircle, X } from "lucide-react";
 import { ServicoForm } from "@/components/features/servicos/ServicoForm";
 import { useSecureAction } from "@/hooks/useSecureAction";
 
@@ -79,33 +79,36 @@ export default function CadastrarServicoPage() {
     }, [showSuccessModal, countdown, router]);
 
     return (
-        <main className="min-h-screen bg-transparent pb-20 relative">
+        <main className="min-h-screen bg-[#F8FAFC] pb-16 relative">
             {/* MODAL DE SUCESSO (5 SEGUNDOS) */}
             {showSuccessModal && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs px-4">
-                    <div className="bg-white rounded-3xl max-w-md w-full p-8 shadow-2xl border border-gray-100 text-center space-y-5 animate-in fade-in zoom-in-95 duration-200">
-                        <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center mx-auto">
-                            <CheckCircle2 size={36} />
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs px-4">
+                    <div className="bg-white rounded-[32px] max-w-md w-full p-8 sm:p-9 shadow-2xl border border-slate-100 text-center space-y-6 animate-in fade-in zoom-in-95 duration-200">
+                        <div className="w-16 h-16 bg-emerald-50 text-emerald-600 border border-emerald-200/70 rounded-2xl flex items-center justify-center mx-auto">
+                            <CheckCircle2 size={34} />
                         </div>
-                        
+
                         <div className="space-y-2">
-                            <h2 className="text-xl font-black text-gray-900 uppercase italic tracking-tight">
+                            <h2 className="text-xl font-black text-slate-900 tracking-tight">
                                 Serviço Cadastrado!
                             </h2>
-                            <p className="text-sm text-gray-500">
+                            <p className="text-sm text-slate-500 leading-relaxed">
                                 O serviço foi registrado com sucesso e já está disponível na plataforma.
                             </p>
                         </div>
 
-                        <div className="bg-gray-50 rounded-xl p-3 border border-gray-100">
-                            <p className="text-xs font-bold text-gray-500 uppercase tracking-wider">
-                                Redirecionando em <span className="text-emerald-600 text-sm">{countdown}s</span>...
+                        <div className="bg-slate-50 rounded-2xl py-3 px-4 border border-slate-200/70">
+                            <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                                Redirecionando em{" "}
+                                <span className="text-sm font-black text-emerald-600">
+                                    {countdown}s
+                                </span>...
                             </p>
                         </div>
 
                         <button
                             onClick={() => router.push("/servicos/pesquisar")}
-                            className="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs uppercase tracking-widest rounded-xl transition-colors"
+                            className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs uppercase tracking-widest rounded-2xl shadow-lg shadow-emerald-500/20 transition-all cursor-pointer"
                         >
                             Ir para listagem agora
                         </button>
@@ -113,34 +116,68 @@ export default function CadastrarServicoPage() {
                 </div>
             )}
 
-            <header className="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
-                <div className="max-w-7xl mx-auto px-6 py-4 flex items-center gap-4">
-                    <button onClick={() => router.back()} className="p-2 hover:bg-slate-100 rounded-xl text-slate-500 transition-all">
-                        <ArrowLeft size={20} />
-                    </button>
-                    <div className="flex items-center gap-3">
-                        <div className="p-2 bg-modulo-servicos-bg text-modulo-servicos rounded-xl border border-teal-200">
-                            <Wrench size={24} />
+            {/* CABEÇALHO STICKY */}
+            <header className="bg-white/90 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30">
+                <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
+                    <div className="flex items-center gap-3.5 min-w-0">
+                        <button
+                            type="button"
+                            onClick={() => router.back()}
+                            className="p-2.5 bg-slate-50 hover:bg-slate-100 border border-slate-200/80 rounded-xl text-slate-500 hover:text-slate-900 transition-colors shrink-0 cursor-pointer"
+                            title="Voltar"
+                        >
+                            <ArrowLeft size={18} />
+                        </button>
+                        <div className="p-2.5 bg-modulo-servicos-bg text-modulo-servicos border border-teal-200/70 rounded-xl shrink-0">
+                            <Wrench size={22} />
                         </div>
-                        <h1 className="text-xl font-black italic uppercase tracking-tighter text-gray-900">Cadastrar Serviço</h1>
+                        <div className="min-w-0">
+                            <h1 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight truncate">
+                                Cadastrar Serviço
+                            </h1>
+                            <p className="text-xs text-slate-500 hidden sm:block">
+                                Preencha os dados abaixo para registrar um novo serviço tecnológico na plataforma.
+                            </p>
+                        </div>
                     </div>
                 </div>
             </header>
 
-            <div className="max-w-7xl mx-auto px-6 mt-10">
+            {/* CONTEÚDO PRINCIPAL */}
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 mt-8 space-y-8">
                 {/* Banner de Erro */}
                 {errorMessage && (
-                    <div className="mb-6 p-4 rounded-xl flex items-center gap-3 border bg-red-50 border-red-200 text-red-800">
-                        <AlertCircle size={22} className="text-red-600 shrink-0" />
-                        <span className="text-sm font-medium">{errorMessage}</span>
+                    <div
+                        role="alert"
+                        className="p-4 rounded-2xl flex items-start justify-between gap-3 border bg-red-50 border-red-200/80 text-red-800 animate-in fade-in"
+                    >
+                        <div className="flex items-start gap-3">
+                            <AlertCircle size={20} className="text-red-500 shrink-0 mt-0.5" />
+                            <span className="text-sm font-medium leading-relaxed">{errorMessage}</span>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={() => setErrorMessage(null)}
+                            className="p-1 text-red-400 hover:text-red-600 rounded-lg transition-colors shrink-0"
+                            title="Fechar aviso"
+                        >
+                            <X size={16} />
+                        </button>
                     </div>
                 )}
 
+                {/* Formulário */}
                 <ServicoForm onSubmit={handleCreate} isLoading={isLoading} />
-                
-                <div className="mt-8 flex justify-center">
-                    <button onClick={() => router.back()} className="flex items-center gap-2 text-slate-400 font-bold text-xs uppercase hover:text-red-500 transition-colors">
-                        <XCircle size={16} /> Cancelar Operação
+
+                {/* Rodapé com ação de cancelamento centralizada no eixo do contêiner */}
+                <div className="pt-6 border-t border-slate-200/80 flex justify-center">
+                    <button
+                        type="button"
+                        onClick={() => router.back()}
+                        className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-white border border-slate-200 text-slate-500 hover:text-red-600 hover:border-red-200 hover:bg-red-50/60 font-bold text-xs uppercase tracking-widest transition-all shadow-xs cursor-pointer"
+                    >
+                        <XCircle size={16} className="shrink-0" />
+                        Cancelar Operação
                     </button>
                 </div>
             </div>

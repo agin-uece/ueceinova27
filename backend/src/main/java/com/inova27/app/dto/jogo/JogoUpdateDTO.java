@@ -14,7 +14,7 @@ public record JogoUpdateDTO(
         String nome,
         String descricao,
         GeneroJogo genero,
-        Plataforma plataforma,
+        Set<Plataforma> plataformas,
         LocalDate dataLancamento,
         String linkDownload,
         String site,

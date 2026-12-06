@@ -2,7 +2,7 @@ import Link from "next/link";
 import {
     ArrowLeft, Mail, Phone, Globe, Download, AlignLeft, Link as LinkIcon,
     ShieldCheck, Calendar, Gamepad2, Rocket, Briefcase, Layers, User,
-    Clock, MapPin, Wrench, CheckCircle2
+    Clock, MapPin, Wrench
 } from "lucide-react";
 import { InfoItem } from "../ui/SharedUI";
 
@@ -63,9 +63,9 @@ export const SidebarDetalhes = ({ entidade, data, urlRetorno, nomeJogoVinculado 
         temValor(data.site) || temValor(data.email) || temValor(data.telefone) || temValor(data.contato) || temValor(data.instagram);
 
     return (
-        <div className="space-y-6">
+        <div className="w-full min-w-0 space-y-6">
             {entidade !== 'pessoas' && temResumoGeral && (
-                <div className="bg-white p-6 rounded-2xl border border-gray-200/80 space-y-2">
+                <div className="bg-white p-5 sm:p-6 rounded-2xl border border-gray-200/80 space-y-2 min-w-0 overflow-hidden break-words [overflow-wrap:anywhere] [&_*]:min-w-0">
                     <h3 className="text-[11px] font-medium uppercase tracking-[0.18em] text-gray-500 mb-4">Resumo Geral</h3>
 
                     {entidade === 'protecoes' && (
@@ -107,7 +107,7 @@ export const SidebarDetalhes = ({ entidade, data, urlRetorno, nomeJogoVinculado 
             )}
 
             {temContatos && (
-                <div className="bg-white p-6 rounded-2xl border border-gray-200/80 space-y-3">
+                <div className="bg-white p-5 sm:p-6 rounded-2xl border border-gray-200/80 space-y-3 min-w-0 overflow-hidden break-words [overflow-wrap:anywhere] [&_*]:min-w-0">
                     <h3 className="text-[11px] font-medium uppercase tracking-[0.18em] text-gray-500 mb-4">Canais de Contato</h3>
 
                     {temValor(data.contato) && entidade !== 'servicos' && (
@@ -115,32 +115,62 @@ export const SidebarDetalhes = ({ entidade, data, urlRetorno, nomeJogoVinculado 
                     )}
 
                     {entidade === 'jogos' && temValor(data.linkDownload) && (
-                        <a href={data.linkDownload} target="_blank" className="flex items-center justify-center gap-2 w-full py-4 bg-modulo-jogos text-white rounded-xl font-medium text-xs uppercase tracking-widest hover:brightness-90 transition-all shadow-lg shadow-modulo-jogos-bg">
-                            <Download size={18} /> Baixar Projeto
+                        <a
+                            href={data.linkDownload}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center justify-center gap-2 w-full px-4 py-4 bg-modulo-jogos text-white rounded-xl font-medium text-xs uppercase tracking-widest hover:brightness-90 transition-all shadow-lg shadow-modulo-jogos-bg text-center"
+                        >
+                            <Download size={18} className="shrink-0" />
+                            <span>Baixar Projeto</span>
                         </a>
                     )}
 
                     {temValor(data.lattesURL) && (
-                        <a href={data.lattesURL} target="_blank" className={`flex items-center justify-center gap-2 w-full py-3.5 rounded-xl font-bold transition-all ${COR_LINK_PESSOA}`}>
-                            <AlignLeft size={18} /> Currículo Lattes
+                        <a
+                            href={data.lattesURL}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={`flex items-center justify-center gap-2 w-full px-4 py-3.5 rounded-xl font-bold text-sm transition-all text-center ${COR_LINK_PESSOA}`}
+                        >
+                            <AlignLeft size={18} className="shrink-0" />
+                            <span>Currículo Lattes</span>
                         </a>
                     )}
 
                     {temValor(data.linkD) && (
-                        <a href={data.linkD} target="_blank" className={`flex items-center justify-center gap-2 w-full py-3.5 rounded-xl font-bold transition-all ${COR_LINK_PESSOA}`}>
-                            <LinkIcon size={18} /> Perfil Profissional
+                        <a
+                            href={data.linkD}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={`flex items-center justify-center gap-2 w-full px-4 py-3.5 rounded-xl font-bold text-sm transition-all text-center ${COR_LINK_PESSOA}`}
+                        >
+                            <LinkIcon size={18} className="shrink-0" />
+                            <span>Perfil Profissional</span>
                         </a>
                     )}
 
                     {temValor(data.site) && (
-                        <a href={data.site} target="_blank" className={`flex items-center justify-center gap-2 w-full py-3.5 text-white rounded-xl font-bold transition-all ${COR_BOTAO_SITE[entidade] ?? COR_BOTAO_SITE.servicos}`}>
-                            <Globe size={18} /> Website / Portfólio
+                        <a
+                            href={data.site}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={`flex items-center justify-center gap-2 w-full px-4 py-3.5 text-white rounded-xl font-bold text-sm transition-all text-center ${COR_BOTAO_SITE[entidade] ?? COR_BOTAO_SITE.servicos}`}
+                        >
+                            <Globe size={18} className="shrink-0" />
+                            <span>Website / Portfólio</span>
                         </a>
                     )}
 
                     {temValor(data.instagram) && (
-                        <a href={data.instagram} target="_blank" className="flex items-center justify-center gap-2 w-full py-3.5 bg-pink-50 text-pink-700 rounded-xl font-bold border border-pink-100 hover:bg-pink-100 transition-all">
-                            <Globe size={18} /> Instagram
+                        <a
+                            href={data.instagram}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center justify-center gap-2 w-full px-4 py-3.5 bg-pink-50 text-pink-700 rounded-xl font-bold text-sm border border-pink-100 hover:bg-pink-100 transition-all text-center"
+                        >
+                            <Globe size={18} className="shrink-0" />
+                            <span>Instagram</span>
                         </a>
                     )}
 
@@ -154,8 +184,12 @@ export const SidebarDetalhes = ({ entidade, data, urlRetorno, nomeJogoVinculado 
                 </div>
             )}
 
-            <Link href={urlRetorno} className="flex items-center justify-center gap-2 w-full py-4 bg-white border border-gray-200 text-gray-500 rounded-xl font-medium text-[10px] uppercase tracking-[0.16em] hover:bg-white hover:text-gray-900 hover:border-gray-300 transition-all">
-                <ArrowLeft size={16} /> Ver todas as {entidade}
+            <Link
+                href={urlRetorno}
+                className="flex items-center justify-center gap-2 w-full px-4 py-4 bg-white border border-gray-200 text-gray-500 rounded-xl font-medium text-[10px] uppercase tracking-[0.16em] hover:bg-white hover:text-gray-900 hover:border-gray-300 transition-all text-center"
+            >
+                <ArrowLeft size={16} className="shrink-0" />
+                <span>Ver todas as {entidade}</span>
             </Link>
         </div>
     );

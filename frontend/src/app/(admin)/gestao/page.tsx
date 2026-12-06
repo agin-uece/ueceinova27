@@ -95,6 +95,7 @@ export default function GestaoDashboard() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!busca.trim()) return;
     if (opcoesFiltradas.length > 0) {
       handleSelecionarOpcao(opcoesFiltradas[0].rota);
     }
@@ -150,7 +151,11 @@ export default function GestaoDashboard() {
                 placeholder={isLoading ? "Carregando atalhos..." : "Ex: Startups, Laboratórios, Novo cadastro..."}
                 className="w-full bg-transparent outline-none px-4 py-4 text-gray-700 text-lg placeholder-gray-400 disabled:opacity-50"
               />
-              <button type="submit" disabled={isLoading} className="bg-gray-900 hover:bg-black text-white px-8 py-4 rounded-xl font-black tracking-widest uppercase text-xs transition-colors shrink-0">
+              <button
+                type="submit"
+                disabled={isLoading || !busca.trim()}
+                className="bg-gray-900 hover:bg-black text-white px-8 py-4 rounded-xl font-black tracking-widest uppercase text-xs transition-colors shrink-0 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-gray-900"
+              >
                 Acessar
               </button>
             </div>

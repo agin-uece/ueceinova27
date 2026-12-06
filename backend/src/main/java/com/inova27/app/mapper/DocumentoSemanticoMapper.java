@@ -5,6 +5,7 @@ import com.inova27.app.model.*;
 import org.springframework.stereotype.Component;
 
 import java.util.Collection;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Component
@@ -64,19 +65,20 @@ public class DocumentoSemanticoMapper {
 
         String engineNome = (j.getEngine() != null && !j.getEngine().isBlank()) ? j.getEngine().trim() : "Não especificada";
         String linguagens = extrairNomesLinguagens(j.getLinguagens());
+        String plataformas = extrairPlataformas(j.getPlataformas());
 
         String criadores = (j.getCriadores() == null || j.getCriadores().isEmpty()) ? "" :
                 String.join(", ", j.getCriadores());
 
         String descricao = "Jogo do gênero " + safe(String.valueOf(j.getGenero())) +
-                ", plataforma " + safe(String.valueOf(j.getPlataforma())) +
+                ", plataformas " + plataformas +
                 ", tipo " + safe(String.valueOf(j.getTipoJogo())) +
                 ", faixa etária " + safe(j.getFaixaEtaria());
 
         String texto = """
                 Nome: %s
                 Genero: %s
-                Plataforma: %s
+                Plataformas: %s
                 Tipo de Jogo: %s
                 Estagio de Desenvolvimento: %s
                 Ano: %s
@@ -88,7 +90,7 @@ public class DocumentoSemanticoMapper {
                 """.formatted(
                 safe(j.getNome()),
                 safe(String.valueOf(j.getGenero())),
-                safe(String.valueOf(j.getPlataforma())),
+                plataformas,
                 safe(String.valueOf(j.getTipoJogo())),
                 safe(String.valueOf(j.getEstagioDesenvolvimento())),
                 safe(j.getAnoDesenvolvimento()),
@@ -307,6 +309,14 @@ public class DocumentoSemanticoMapper {
     private String extrairNaturezas(Collection<NaturezaLaboratorio> naturezas) {
         if (naturezas == null || naturezas.isEmpty()) return "";
         return naturezas.stream()
+                .map(Enum::name)
+                .collect(Collectors.joining(", "));
+    }
+
+    private String extrairPlataformas(Collection<Plataforma> plataformas) {
+        if (plataformas == null || plataformas.isEmpty()) return "";
+        return plataformas.stream()
+                .filter(Objects::nonNull)
                 .map(Enum::name)
                 .collect(Collectors.joining(", "));
     }
