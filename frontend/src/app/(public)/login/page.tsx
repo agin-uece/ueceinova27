@@ -9,6 +9,7 @@ import {
     Mail, Lock, User, ArrowLeft, AlertCircle, Eye, EyeOff,
     CheckCircle2, ShieldCheck, X, Loader2, ArrowRight, KeyRound
 } from "lucide-react";
+import { clearSession, getToken, isTokenExpired } from "@/lib/auth";
 
 const decodeJWT = (token: string) => {
     try {
@@ -78,6 +79,19 @@ export default function LoginPage() {
             setError("Sua sessão expirou. Faça login novamente.");
         }
     }, []);
+
+    // Usuário com sessão válida não precisa logar de novo (ex.: "Acessar Plataforma" na home).
+    // Enquanto verifica, nada é renderizado, para o formulário não piscar antes do redirecionamento.
+    const [verificandoSessao, setVerificandoSessao] = useState(true);
+    useEffect(() => {
+        const token = getToken();
+        if (token && !isTokenExpired(token)) {
+            router.replace("/gestao");
+            return;
+        }
+        if (token) clearSession();
+        setVerificandoSessao(false);
+    }, [router]);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -391,6 +405,8 @@ export default function LoginPage() {
         "forgot-email-step1": "Enviaremos um PIN de confirmação ao seu e-mail secundário",
         "forgot-email-step2": "Insira o código recebido e defina o novo endereço de acesso",
     }[mode] || "";
+
+    if (verificandoSessao) return null;
 
     const inputBaseClass =
         "block w-full pl-11 pr-4 py-3.5 bg-slate-50/80 border border-slate-200/90 rounded-2xl text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all";
