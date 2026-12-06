@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Info, ImageIcon, Layers, Globe, Save, Loader2, Plus, X } from "lucide-react";
 import { FormGroup } from "@/components/ui/FormGroup";
+import { useHouveAlteracao } from "@/hooks/useHouveAlteracao";
 import { FaixaEtariaSelect } from "./FaixaEtariaSelect";
 
 // value = constante do enum no backend (GeneroJogo, Plataforma, TipoJogo, EstagioDesenvolvimento); label = texto exibido
@@ -73,7 +74,8 @@ function validarDatas(inicio: string, lancamento: string, hoje: string): ErrosDa
 
 interface JogoFormProps {
     initialData?: any;
-    onSubmit: (data: any) => void;
+    // Pode devolver se salvou (edição), para zerar o controle de alterações
+    onSubmit: (data: any) => void | Promise<boolean | void>;
     isLoading: boolean;
 }
 
@@ -102,6 +104,9 @@ export function JogoForm({ initialData, onSubmit, isLoading }: JogoFormProps) {
         urlFoto: initialData?.urlFoto || "",
         faixaEtaria: initialData?.faixaEtaria || "",
     });
+
+    const { houveAlteracao, redefinirBase } = useHouveAlteracao({ formData, criadoresStr, linguagens });
+    const semAlteracoes = Boolean(initialData) && !houveAlteracao;
 
     const hoje = hojeLocal();
     const errosDatas = validarDatas(formData.anoDesenvolvimento, formData.dataLancamento, hoje);
@@ -141,7 +146,7 @@ export function JogoForm({ initialData, onSubmit, isLoading }: JogoFormProps) {
         setLinguagens((prev) => prev.filter((l) => l !== lingParaRemover));
     };
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
         // Datas inválidas não seguem para o backend; a mensagem já aparece abaixo do campo
@@ -181,7 +186,8 @@ export function JogoForm({ initialData, onSubmit, isLoading }: JogoFormProps) {
                 .filter((c: string) => c !== ""),
         };
 
-        onSubmit(payloadLimpo);
+        const salvou = await onSubmit(payloadLimpo);
+        if (salvou) redefinirBase({ formData, criadoresStr, linguagens });
     };
 
     return (
@@ -397,8 +403,9 @@ export function JogoForm({ initialData, onSubmit, isLoading }: JogoFormProps) {
 
                 <button
                     type="submit"
-                    disabled={isLoading}
-                    className="w-full py-5 bg-orange-500 hover:bg-orange-600 text-white font-black rounded-3xl shadow-xl shadow-orange-100 transition-all flex items-center justify-center gap-2 uppercase tracking-widest text-xs disabled:opacity-50"
+                    disabled={isLoading || semAlteracoes}
+                    title={semAlteracoes ? "Nenhuma alteração para salvar" : undefined}
+                    className="w-full py-5 bg-orange-500 hover:bg-orange-600 text-white font-black rounded-3xl shadow-xl shadow-orange-100 transition-all flex items-center justify-center gap-2 uppercase tracking-widest text-xs disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                     {isLoading ? <Loader2 className="animate-spin" /> : <Save size={18} />}
                     {initialData ? "Atualizar Jogo" : "Cadastrar Jogo"}

@@ -95,6 +95,9 @@ function EditarServicoContent() {
             });
             window.scrollTo({ top: 0, behavior: "smooth" });
         }
+
+        // Informa ao formulário se salvou, para ele zerar o controle de alterações
+        return result.success;
     };
 
     if (isLoadingPage) {
