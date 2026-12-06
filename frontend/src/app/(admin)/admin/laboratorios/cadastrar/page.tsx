@@ -5,14 +5,14 @@ import { apiFetch } from "@/lib/api";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Beaker, XCircle, CheckCircle2, AlertCircle, Clock } from "lucide-react";
+import { ArrowLeft, Beaker, XCircle, CheckCircle2, AlertCircle, Clock, X } from "lucide-react";
 import { LaboratorioForm } from "@/components/features/laboratorios/LaboratorioForm";
 import { useSecureAction } from "@/hooks/useSecureAction";
 
 export default function CadastrarLaboratorioPage() {
     const router = useRouter();
     const { execute, isProcessing: isLoading } = useSecureAction();
-    
+
     // Estado para banner de erro no topo e modal de sucesso centralizado
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
     const [showSuccessModal, setShowSuccessModal] = useState(false);
@@ -27,7 +27,7 @@ export default function CadastrarLaboratorioPage() {
             const headers = new Headers();
             headers.append("Content-Type", "application/json");
             if (token) headers.append("Authorization", `Bearer ${token}`);
-            if (pin) headers.append("X-MFA-PIN", pin); 
+            if (pin) headers.append("X-MFA-PIN", pin);
 
             return apiFetch(`${process.env.NEXT_PUBLIC_API_URL}/laboratorios`, {
                 method: "POST",
@@ -73,34 +73,34 @@ export default function CadastrarLaboratorioPage() {
     }, [showSuccessModal, countdown, router]);
 
     return (
-        <main className="min-h-screen bg-[#F8FAFC] pb-20 relative">
+        <main className="min-h-screen bg-[#F8FAFC] pb-16 relative">
             {/* MODAL DE SUCESSO / ANÁLISE (5 SEGUNDOS) */}
             {showSuccessModal && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs px-4">
-                    <div className="bg-white rounded-3xl max-w-md w-full p-8 shadow-2xl border border-gray-100 text-center space-y-5 animate-in fade-in zoom-in-95 duration-200">
-                        <div className={`w-16 h-16 rounded-2xl flex items-center justify-center mx-auto ${
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs px-4">
+                    <div className="bg-white rounded-[32px] max-w-md w-full p-8 sm:p-9 shadow-2xl border border-slate-100 text-center space-y-6 animate-in fade-in zoom-in-95 duration-200">
+                        <div className={`w-16 h-16 rounded-2xl flex items-center justify-center mx-auto border ${
                             isPendingApproval
-                                ? "bg-amber-100 text-amber-600"
-                                : "bg-emerald-100 text-emerald-600"
+                                ? "bg-amber-50 text-amber-600 border-amber-200/70"
+                                : "bg-emerald-50 text-emerald-600 border-emerald-200/70"
                         }`}>
-                            {isPendingApproval ? <Clock size={36} /> : <CheckCircle2 size={36} />}
+                            {isPendingApproval ? <Clock size={34} /> : <CheckCircle2 size={34} />}
                         </div>
-                        
+
                         <div className="space-y-2">
-                            <h2 className="text-xl font-black text-gray-900 uppercase italic tracking-tight">
-                                {isPendingApproval ? "Aguarde a análise do Administrador" : "Laboratório Cadastrado!"}
+                            <h2 className="text-xl font-black text-slate-900 tracking-tight">
+                                {isPendingApproval ? "Enviado para Análise" : "Laboratório Cadastrado!"}
                             </h2>
-                            <p className="text-sm text-gray-500">
+                            <p className="text-sm text-slate-500 leading-relaxed">
                                 {isPendingApproval
                                     ? "Seu cadastro foi enviado e ficará disponível na plataforma após a aprovação do administrador."
                                     : "O laboratório foi criado com sucesso e já está disponível na plataforma."}
                             </p>
                         </div>
 
-                        <div className="bg-gray-50 rounded-xl p-3 border border-gray-100">
-                            <p className="text-xs font-bold text-gray-500 uppercase tracking-wider">
+                        <div className="bg-slate-50 rounded-2xl py-3 px-4 border border-slate-200/70">
+                            <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">
                                 Redirecionando em{" "}
-                                <span className={`text-sm ${isPendingApproval ? "text-amber-600" : "text-emerald-600"}`}>
+                                <span className={`text-sm font-black ${isPendingApproval ? "text-amber-600" : "text-emerald-600"}`}>
                                     {countdown}s
                                 </span>...
                             </p>
@@ -108,10 +108,10 @@ export default function CadastrarLaboratorioPage() {
 
                         <button
                             onClick={() => router.push("/laboratorios/pesquisar")}
-                            className={`w-full py-3 text-white font-bold text-xs uppercase tracking-widest rounded-xl transition-colors ${
+                            className={`w-full py-3.5 text-white font-bold text-xs uppercase tracking-widest rounded-2xl shadow-lg transition-all cursor-pointer ${
                                 isPendingApproval
-                                    ? "bg-amber-600 hover:bg-amber-700"
-                                    : "bg-emerald-600 hover:bg-emerald-700"
+                                    ? "bg-amber-600 hover:bg-amber-700 shadow-amber-500/20"
+                                    : "bg-emerald-600 hover:bg-emerald-700 shadow-emerald-500/20"
                             }`}
                         >
                             Ir para listagem agora
@@ -120,36 +120,66 @@ export default function CadastrarLaboratorioPage() {
                 </div>
             )}
 
-            <header className="bg-white border-b border-gray-200 sticky top-0 z-30 shadow-sm">
-                <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
-                    <div className="flex items-center gap-4">
-                        <Link href="/gestao/conteudo" className="p-2 hover:bg-gray-100 rounded-full text-gray-500 transition-colors">
-                            <ArrowLeft size={20} />
+            {/* CABEÇALHO STICKY */}
+            <header className="bg-white/90 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30">
+                <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
+                    <div className="flex items-center gap-3.5 min-w-0">
+                        <Link
+                            href="/gestao/conteudo"
+                            className="p-2.5 bg-slate-50 hover:bg-slate-100 border border-slate-200/80 rounded-xl text-slate-500 hover:text-slate-900 transition-colors shrink-0"
+                            title="Voltar para Módulos - Conteúdo"
+                        >
+                            <ArrowLeft size={18} />
                         </Link>
-                        <div className="flex items-center gap-3">
-                            <div className="p-2 bg-blue-100 text-blue-600 rounded-xl">
-                                <Beaker size={24} />
-                            </div>
-                            <h1 className="text-xl font-black text-gray-900 tracking-tight italic uppercase">Cadastrar Laboratório</h1>
+                        <div className="p-2.5 bg-blue-50 text-blue-600 border border-blue-100 rounded-xl shrink-0">
+                            <Beaker size={22} />
+                        </div>
+                        <div className="min-w-0">
+                            <h1 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight truncate">
+                                Cadastrar Laboratório
+                            </h1>
+                            <p className="text-xs text-slate-500 hidden sm:block">
+                                Preencha os dados abaixo para registrar um novo laboratório na plataforma.
+                            </p>
                         </div>
                     </div>
                 </div>
             </header>
 
-            <div className="max-w-6xl mx-auto px-6 mt-10">
+            {/* CONTEÚDO PRINCIPAL */}
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 mt-8 space-y-8">
                 {/* Banner de Erro */}
                 {errorMessage && (
-                    <div className="mb-6 p-4 rounded-xl flex items-center gap-3 border bg-red-50 border-red-200 text-red-800">
-                        <AlertCircle size={22} className="text-red-600 shrink-0" />
-                        <span className="text-sm font-medium">{errorMessage}</span>
+                    <div
+                        role="alert"
+                        className="p-4 rounded-2xl flex items-start justify-between gap-3 border bg-red-50 border-red-200/80 text-red-800 animate-in fade-in"
+                    >
+                        <div className="flex items-start gap-3">
+                            <AlertCircle size={20} className="text-red-500 shrink-0 mt-0.5" />
+                            <span className="text-sm font-medium leading-relaxed">{errorMessage}</span>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={() => setErrorMessage(null)}
+                            className="p-1 text-red-400 hover:text-red-600 rounded-lg transition-colors shrink-0"
+                            title="Fechar aviso"
+                        >
+                            <X size={16} />
+                        </button>
                     </div>
                 )}
 
+                {/* Formulário */}
                 <LaboratorioForm onSubmit={handleCreate} isLoading={isLoading} />
 
-                <div className="mt-8 flex justify-center">
-                    <Link href="/gestao/conteudo" className="flex items-center gap-2 text-gray-400 font-bold text-xs uppercase hover:text-red-500 transition-colors">
-                        <XCircle size={16} /> Cancelar Operação
+                {/* Rodapé com ação de cancelamento centralizada no eixo do contêiner */}
+                <div className="pt-6 border-t border-slate-200/80 flex justify-center">
+                    <Link
+                        href="/gestao/conteudo"
+                        className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-white border border-slate-200 text-slate-500 hover:text-red-600 hover:border-red-200 hover:bg-red-50/60 font-bold text-xs uppercase tracking-widest transition-all shadow-xs"
+                    >
+                        <XCircle size={16} className="shrink-0" />
+                        Cancelar Operação
                     </Link>
                 </div>
             </div>
