@@ -1,6 +1,5 @@
 "use client";
 
-
 import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -61,6 +60,9 @@ export default function LoginPage() {
     const [isResendingCode, setIsResendingCode] = useState(false);
     const registerCodeInputRef = useRef<HTMLInputElement>(null);
 
+    // Trava todos os campos do formulário principal enquanto carrega ou há modal aberto
+    const formLocked = isLoading || mfaModalOpen || registerCodeModalOpen;
+
     useEffect(() => {
         if (mfaModalOpen) {
             setTimeout(() => mfaInputRef.current?.focus(), 50);
@@ -80,8 +82,7 @@ export default function LoginPage() {
         }
     }, []);
 
-    // Usuário com sessão válida não precisa logar de novo (ex.: "Acessar Plataforma" na home).
-    // Enquanto verifica, nada é renderizado, para o formulário não piscar antes do redirecionamento.
+    // Usuário com sessão válida não precisa logar de novo
     const [verificandoSessao, setVerificandoSessao] = useState(true);
     useEffect(() => {
         const token = getToken();
@@ -94,12 +95,14 @@ export default function LoginPage() {
     }, [router]);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        if (formLocked) return;
         setFormData({ ...formData, [e.target.name]: e.target.value });
         setError("");
         setSuccess("");
     };
 
     const handleGuestAccess = () => {
+        if (formLocked) return;
         localStorage.removeItem("userToken");
         localStorage.removeItem("userData");
         router.push("/gestao/conteudo");
@@ -276,6 +279,8 @@ export default function LoginPage() {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (formLocked) return;
+
         setError("");
         setSuccess("");
 
@@ -389,6 +394,7 @@ export default function LoginPage() {
     };
 
     const trocarModo = (novoModo: string) => {
+        if (isLoading) return;
         setMode(novoModo);
         setError("");
         setSuccess("");
@@ -406,10 +412,36 @@ export default function LoginPage() {
         "forgot-email-step2": "Insira o código recebido e defina o novo endereço de acesso",
     }[mode] || "";
 
+    const mensagemCarregamento = {
+        login: {
+            titulo: "Verificando suas credenciais...",
+            detalhe: "Aguarde um instante. Se necessário, enviaremos o código de verificação para o seu e-mail."
+        },
+        register: {
+            titulo: "Preparando seu cadastro...",
+            detalhe: "Enviando o código de confirmação para o seu e-mail institucional."
+        },
+        forgot: {
+            titulo: "Enviando instruções...",
+            detalhe: "Aguarde enquanto disparamos o e-mail de recuperação de senha."
+        },
+        "forgot-email-step1": {
+            titulo: "Gerando código PIN...",
+            detalhe: "Enviando o código de segurança para o seu e-mail secundário."
+        },
+        "forgot-email-step2": {
+            titulo: "Atualizando seu e-mail...",
+            detalhe: "Validando o PIN e salvando o novo endereço de acesso."
+        }
+    }[mode] || {
+        titulo: "Processando...",
+        detalhe: "Aguarde um instante."
+    };
+
     if (verificandoSessao) return null;
 
     const inputBaseClass =
-        "block w-full pl-11 pr-4 py-3.5 bg-slate-50/80 border border-slate-200/90 rounded-2xl text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all";
+        "block w-full pl-11 pr-4 py-3.5 bg-slate-50/80 border border-slate-200/90 rounded-2xl text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all disabled:opacity-60 disabled:cursor-not-allowed disabled:bg-slate-100";
 
     return (
         <main className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-100 via-slate-50 to-orange-50/40 px-4 py-10 relative overflow-hidden">
@@ -424,7 +456,7 @@ export default function LoginPage() {
                             type="button"
                             onClick={fecharModalMfa}
                             disabled={isLoading}
-                            className="absolute top-5 right-5 p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition-colors"
+                            className="absolute top-5 right-5 p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition-colors disabled:opacity-40"
                             title="Cancelar"
                         >
                             <X size={20} />
@@ -463,13 +495,14 @@ export default function LoginPage() {
                                     inputMode="numeric"
                                     maxLength={6}
                                     required
+                                    disabled={isLoading}
                                     value={formData.pin}
                                     onChange={(e) => {
                                         const apenasDigitos = e.target.value.replace(/\D/g, "");
                                         setFormData({ ...formData, pin: apenasDigitos });
                                         setMfaError("");
                                     }}
-                                    className="block w-full py-4 px-4 text-center text-2xl font-black tracking-[0.45em] bg-slate-50 border-2 border-slate-200 rounded-2xl text-slate-900 focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all"
+                                    className="block w-full py-4 px-4 text-center text-2xl font-black tracking-[0.45em] bg-slate-50 border-2 border-slate-200 rounded-2xl text-slate-900 focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all disabled:opacity-60 disabled:cursor-not-allowed"
                                     placeholder="000000"
                                 />
                             </div>
@@ -493,7 +526,7 @@ export default function LoginPage() {
                                     type="button"
                                     onClick={fecharModalMfa}
                                     disabled={isLoading}
-                                    className="w-full py-2.5 text-xs font-bold text-slate-400 hover:text-slate-600 uppercase tracking-wider transition-colors"
+                                    className="w-full py-2.5 text-xs font-bold text-slate-400 hover:text-slate-600 uppercase tracking-wider transition-colors disabled:opacity-40"
                                 >
                                     Cancelar
                                 </button>
@@ -511,7 +544,7 @@ export default function LoginPage() {
                             type="button"
                             onClick={fecharModalConfirmacaoCadastro}
                             disabled={isLoading || isResendingCode}
-                            className="absolute top-5 right-5 p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition-colors"
+                            className="absolute top-5 right-5 p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition-colors disabled:opacity-40"
                             title="Cancelar"
                         >
                             <X size={20} />
@@ -557,13 +590,14 @@ export default function LoginPage() {
                                     inputMode="numeric"
                                     maxLength={6}
                                     required
+                                    disabled={isLoading || isResendingCode}
                                     value={registerCode}
                                     onChange={(e) => {
                                         const apenasDigitos = e.target.value.replace(/\D/g, "");
                                         setRegisterCode(apenasDigitos);
                                         setRegisterCodeError("");
                                     }}
-                                    className="block w-full py-4 px-4 text-center text-2xl font-black tracking-[0.45em] bg-slate-50 border-2 border-slate-200 rounded-2xl text-slate-900 focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all"
+                                    className="block w-full py-4 px-4 text-center text-2xl font-black tracking-[0.45em] bg-slate-50 border-2 border-slate-200 rounded-2xl text-slate-900 focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all disabled:opacity-60 disabled:cursor-not-allowed"
                                     placeholder="000000"
                                 />
                             </div>
@@ -596,7 +630,7 @@ export default function LoginPage() {
                                     type="button"
                                     onClick={fecharModalConfirmacaoCadastro}
                                     disabled={isLoading || isResendingCode}
-                                    className="w-full py-2 text-xs font-bold text-slate-400 hover:text-slate-600 uppercase tracking-wider transition-colors"
+                                    className="w-full py-2 text-xs font-bold text-slate-400 hover:text-slate-600 uppercase tracking-wider transition-colors disabled:opacity-40"
                                 >
                                     Cancelar
                                 </button>
@@ -639,8 +673,9 @@ export default function LoginPage() {
                 <div className="flex p-1.5 bg-slate-100/90 rounded-2xl border border-slate-200/60">
                     <button
                         type="button"
+                        disabled={formLocked}
                         onClick={() => trocarModo("login")}
-                        className={`flex-1 py-2.5 text-[11px] uppercase tracking-wider font-extrabold rounded-xl transition-all ${
+                        className={`flex-1 py-2.5 text-[11px] uppercase tracking-wider font-extrabold rounded-xl transition-all disabled:opacity-60 disabled:cursor-not-allowed ${
                             mode === "login"
                                 ? "bg-white text-orange-600 shadow-xs"
                                 : "text-slate-500 hover:text-slate-800"
@@ -650,8 +685,9 @@ export default function LoginPage() {
                     </button>
                     <button
                         type="button"
+                        disabled={formLocked}
                         onClick={() => trocarModo("register")}
-                        className={`flex-1 py-2.5 text-[11px] uppercase tracking-wider font-extrabold rounded-xl transition-all ${
+                        className={`flex-1 py-2.5 text-[11px] uppercase tracking-wider font-extrabold rounded-xl transition-all disabled:opacity-60 disabled:cursor-not-allowed ${
                             mode === "register"
                                 ? "bg-white text-orange-600 shadow-xs"
                                 : "text-slate-500 hover:text-slate-800"
@@ -661,8 +697,9 @@ export default function LoginPage() {
                     </button>
                     <button
                         type="button"
+                        disabled={formLocked}
                         onClick={() => trocarModo("forgot")}
-                        className={`flex-1 py-2.5 text-[11px] uppercase tracking-wider font-extrabold rounded-xl transition-all ${
+                        className={`flex-1 py-2.5 text-[11px] uppercase tracking-wider font-extrabold rounded-xl transition-all disabled:opacity-60 disabled:cursor-not-allowed ${
                             mode === "forgot"
                                 ? "bg-white text-orange-600 shadow-xs"
                                 : "text-slate-500 hover:text-slate-800"
@@ -671,6 +708,25 @@ export default function LoginPage() {
                         Senha
                     </button>
                 </div>
+
+                {/* Aviso interativo de carregamento (evita edição enquanto o MFA/servidor responde) */}
+                {isLoading && !mfaModalOpen && !registerCodeModalOpen && (
+                    <div
+                        role="status"
+                        aria-live="polite"
+                        className="bg-orange-50/90 text-orange-900 p-4 rounded-2xl border border-orange-200/80 flex items-start gap-3 text-xs sm:text-sm animate-in fade-in"
+                    >
+                        <div className="p-2 rounded-xl bg-orange-100 text-orange-600 shrink-0">
+                            <Loader2 size={18} className="animate-spin" />
+                        </div>
+                        <div className="space-y-0.5">
+                            <p className="font-bold text-orange-900">{mensagemCarregamento.titulo}</p>
+                            <p className="text-xs text-orange-700/90 leading-relaxed">
+                                {mensagemCarregamento.detalhe}
+                            </p>
+                        </div>
+                    </div>
+                )}
 
                 {/* Alertas */}
                 {error && (
@@ -689,267 +745,271 @@ export default function LoginPage() {
 
                 {/* Formulário */}
                 <form onSubmit={handleSubmit} className="space-y-4">
-                    {mode !== "forgot-email-step2" && (
-                        <>
-                            <div>
-                                <label className="block text-xs font-bold text-slate-600 mb-1.5 ml-1">
-                                    {mode === "forgot-email-step1" ? "E-mail Antigo (Atual)" : "E-mail Institucional"}
-                                </label>
-                                <div className="relative">
-                                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                                        <Mail size={18} />
-                                    </div>
-                                    <input
-                                        type="email"
-                                        name="email"
-                                        required
-                                        value={formData.email}
-                                        onChange={handleChange}
-                                        className={inputBaseClass}
-                                        placeholder="seu.nome@uece.br"
-                                    />
-                                </div>
-                                {mode === "register" &&
-                                    formData.email.length > 0 &&
-                                    !formData.email.toLowerCase().endsWith("@uece.br") && (
-                                        <p className="text-xs text-red-500 font-medium flex items-center gap-1.5 mt-1.5 ml-1">
-                                            <AlertCircle size={13} /> O e-mail deve terminar com @uece.br
-                                        </p>
-                                    )}
-                            </div>
-
-                            {mode === "register" && (
-                                <>
-                                    <div>
-                                        <label className="block text-xs font-bold text-slate-600 mb-1.5 ml-1">
-                                            Nome Completo
-                                        </label>
-                                        <div className="relative">
-                                            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                                                <User size={18} />
-                                            </div>
-                                            <input
-                                                type="text"
-                                                name="nome"
-                                                required={mode === "register"}
-                                                value={formData.nome}
-                                                onChange={handleChange}
-                                                className={inputBaseClass}
-                                                placeholder="João da Silva"
-                                            />
-                                        </div>
-                                    </div>
-
-                                    <div>
-                                        <label className="block text-xs font-bold text-slate-600 mb-1.5 ml-1">
-                                            E-mail Secundário <span className="text-slate-400 font-normal">(para recuperação)</span>
-                                        </label>
-                                        <div className="relative">
-                                            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                                                <Mail size={18} />
-                                            </div>
-                                            <input
-                                                type="email"
-                                                name="emailSecundario"
-                                                required={mode === "register"}
-                                                value={formData.emailSecundario}
-                                                onChange={handleChange}
-                                                className={inputBaseClass}
-                                                placeholder="exemplo@gmail.com"
-                                            />
-                                        </div>
-                                    </div>
-                                </>
-                            )}
-
-                            {(mode === "login" || mode === "register") && (
+                    <fieldset disabled={formLocked} className="space-y-4">
+                        {mode !== "forgot-email-step2" && (
+                            <>
                                 <div>
                                     <label className="block text-xs font-bold text-slate-600 mb-1.5 ml-1">
-                                        Senha
+                                        {mode === "forgot-email-step1" ? "E-mail Antigo (Atual)" : "E-mail Institucional"}
                                     </label>
                                     <div className="relative">
                                         <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                                            <Lock size={18} />
+                                            <Mail size={18} />
                                         </div>
                                         <input
-                                            type={showPassword ? "text" : "password"}
-                                            name="senha"
+                                            type="email"
+                                            name="email"
                                             required
-                                            value={formData.senha}
+                                            value={formData.email}
                                             onChange={handleChange}
-                                            className={`${inputBaseClass} pr-11`}
-                                            placeholder="••••••••"
+                                            className={inputBaseClass}
+                                            placeholder="seu.nome@uece.br"
                                         />
-                                        <button
-                                            type="button"
-                                            onClick={() => setShowPassword((prev) => !prev)}
-                                            className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 transition-colors"
-                                            tabIndex={-1}
-                                        >
-                                            {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                                        </button>
                                     </div>
+                                    {mode === "register" &&
+                                        formData.email.length > 0 &&
+                                        !formData.email.toLowerCase().endsWith("@uece.br") && (
+                                            <p className="text-xs text-red-500 font-medium flex items-center gap-1.5 mt-1.5 ml-1">
+                                                <AlertCircle size={13} /> O e-mail deve terminar com @uece.br
+                                            </p>
+                                        )}
                                 </div>
-                            )}
 
-                            {mode === "register" && (
-                                <>
+                                {mode === "register" && (
+                                    <>
+                                        <div>
+                                            <label className="block text-xs font-bold text-slate-600 mb-1.5 ml-1">
+                                                Nome Completo
+                                            </label>
+                                            <div className="relative">
+                                                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                                    <User size={18} />
+                                                </div>
+                                                <input
+                                                    type="text"
+                                                    name="nome"
+                                                    required={mode === "register"}
+                                                    value={formData.nome}
+                                                    onChange={handleChange}
+                                                    className={inputBaseClass}
+                                                    placeholder="João da Silva"
+                                                />
+                                            </div>
+                                        </div>
+
+                                        <div>
+                                            <label className="block text-xs font-bold text-slate-600 mb-1.5 ml-1">
+                                                E-mail Secundário <span className="text-slate-400 font-normal">(para recuperação)</span>
+                                            </label>
+                                            <div className="relative">
+                                                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                                    <Mail size={18} />
+                                                </div>
+                                                <input
+                                                    type="email"
+                                                    name="emailSecundario"
+                                                    required={mode === "register"}
+                                                    value={formData.emailSecundario}
+                                                    onChange={handleChange}
+                                                    className={inputBaseClass}
+                                                    placeholder="exemplo@gmail.com"
+                                                />
+                                            </div>
+                                        </div>
+                                    </>
+                                )}
+
+                                {(mode === "login" || mode === "register") && (
                                     <div>
                                         <label className="block text-xs font-bold text-slate-600 mb-1.5 ml-1">
-                                            Confirmar Senha
+                                            Senha
                                         </label>
                                         <div className="relative">
                                             <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                                                 <Lock size={18} />
                                             </div>
                                             <input
-                                                type={showConfirmPassword ? "text" : "password"}
-                                                name="confirmarSenha"
-                                                value={formData.confirmarSenha}
+                                                type={showPassword ? "text" : "password"}
+                                                name="senha"
+                                                required
+                                                value={formData.senha}
                                                 onChange={handleChange}
                                                 className={`${inputBaseClass} pr-11`}
                                                 placeholder="••••••••"
                                             />
                                             <button
                                                 type="button"
-                                                onClick={() => setShowConfirmPassword((prev) => !prev)}
-                                                className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 transition-colors"
+                                                onClick={() => setShowPassword((prev) => !prev)}
+                                                className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 transition-colors disabled:opacity-40"
                                                 tabIndex={-1}
                                             >
-                                                {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                                                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                                             </button>
                                         </div>
                                     </div>
+                                )}
 
-                                    {formData.senha.length > 0 && (
-                                        <ul className="space-y-1.5 bg-slate-50 rounded-2xl px-4 py-3 border border-slate-200/70">
-                                            {[
-                                                { label: "Mínimo de 6 caracteres", ok: formData.senha.length >= 6 },
-                                                {
-                                                    label: "Letras e números",
-                                                    ok: /[a-zA-Z]/.test(formData.senha) && /[0-9]/.test(formData.senha),
-                                                },
-                                                {
-                                                    label: "Senhas coincidem",
-                                                    ok:
-                                                        formData.senha === formData.confirmarSenha &&
-                                                        formData.confirmarSenha.length > 0,
-                                                },
-                                            ].map((r) => (
-                                                <li key={r.label} className="flex items-center gap-2 text-xs">
-                                                    <CheckCircle2
-                                                        size={14}
-                                                        className={r.ok ? "text-emerald-500" : "text-slate-300"}
-                                                    />
-                                                    <span className={r.ok ? "text-emerald-700 font-semibold" : "text-slate-400"}>
-                                                        {r.label}
-                                                    </span>
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    )}
-                                </>
-                            )}
-                        </>
-                    )}
+                                {mode === "register" && (
+                                    <>
+                                        <div>
+                                            <label className="block text-xs font-bold text-slate-600 mb-1.5 ml-1">
+                                                Confirmar Senha
+                                            </label>
+                                            <div className="relative">
+                                                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                                    <Lock size={18} />
+                                                </div>
+                                                <input
+                                                    type={showConfirmPassword ? "text" : "password"}
+                                                    name="confirmarSenha"
+                                                    value={formData.confirmarSenha}
+                                                    onChange={handleChange}
+                                                    className={`${inputBaseClass} pr-11`}
+                                                    placeholder="••••••••"
+                                                />
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setShowConfirmPassword((prev) => !prev)}
+                                                    className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 transition-colors disabled:opacity-40"
+                                                    tabIndex={-1}
+                                                >
+                                                    {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                                                </button>
+                                            </div>
+                                        </div>
 
-                    {mode === "forgot-email-step2" && (
-                        <>
-                            <div>
-                                <label className="block text-xs font-bold text-slate-600 mb-1.5 ml-1">
-                                    Código de Segurança (PIN) *
-                                </label>
-                                <div className="relative">
-                                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                                        <KeyRound size={18} />
-                                    </div>
-                                    <input
-                                        type="text"
-                                        name="pin"
-                                        required
-                                        maxLength={6}
-                                        inputMode="numeric"
-                                        value={formData.pin}
-                                        onChange={handleChange}
-                                        className={`${inputBaseClass} font-bold tracking-[0.3em]`}
-                                        placeholder="000000"
-                                    />
-                                </div>
-                            </div>
-                            <div>
-                                <label className="block text-xs font-bold text-slate-600 mb-1.5 ml-1">
-                                    Novo E-mail Principal *
-                                </label>
-                                <div className="relative">
-                                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                                        <Mail size={18} />
-                                    </div>
-                                    <input
-                                        type="email"
-                                        name="novoEmail"
-                                        required
-                                        value={formData.novoEmail}
-                                        onChange={handleChange}
-                                        className={inputBaseClass}
-                                        placeholder="novo@uece.br"
-                                    />
-                                </div>
-                            </div>
-                            <div>
-                                <label className="block text-xs font-bold text-slate-600 mb-1.5 ml-1">
-                                    Novo E-mail Secundário
-                                </label>
-                                <div className="relative">
-                                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                                        <Mail size={18} />
-                                    </div>
-                                    <input
-                                        type="email"
-                                        name="novoEmailSecundario"
-                                        value={formData.novoEmailSecundario}
-                                        onChange={handleChange}
-                                        className={inputBaseClass}
-                                        placeholder="opcional@gmail.com"
-                                    />
-                                </div>
-                            </div>
-                        </>
-                    )}
-
-                    <div className="space-y-3 pt-2">
-                        <button
-                            type="submit"
-                            disabled={isLoading}
-                            className="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl shadow-lg shadow-orange-500/20 text-xs font-extrabold text-white bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 disabled:opacity-60 disabled:shadow-none transition-all uppercase tracking-widest"
-                        >
-                            {isLoading ? (
-                                <>
-                                    <Loader2 size={16} className="animate-spin" /> Processando...
-                                </>
-                            ) : (
-                                <>
-                                    {mode === "login"
-                                        ? "Entrar na plataforma"
-                                        : mode === "register"
-                                        ? "Criar conta"
-                                        : mode === "forgot-email-step2"
-                                        ? "Confirmar Alteração"
-                                        : "Enviar Código"}
-                                    <ArrowRight size={16} />
-                                </>
-                            )}
-                        </button>
-
-                        {mode === "login" && (
-                            <button
-                                type="button"
-                                onClick={handleGuestAccess}
-                                className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-2xl border border-slate-200 bg-slate-50/60 text-xs font-bold text-slate-600 hover:bg-slate-100 hover:text-slate-900 hover:border-slate-300 transition-all uppercase tracking-wider"
-                            >
-                                <Eye size={16} /> Explorar como visitante
-                            </button>
+                                        {formData.senha.length > 0 && (
+                                            <ul className="space-y-1.5 bg-slate-50 rounded-2xl px-4 py-3 border border-slate-200/70">
+                                                {[
+                                                    { label: "Mínimo de 6 caracteres", ok: formData.senha.length >= 6 },
+                                                    {
+                                                        label: "Letras e números",
+                                                        ok: /[a-zA-Z]/.test(formData.senha) && /[0-9]/.test(formData.senha),
+                                                    },
+                                                    {
+                                                        label: "Senhas coincidem",
+                                                        ok:
+                                                            formData.senha === formData.confirmarSenha &&
+                                                            formData.confirmarSenha.length > 0,
+                                                    },
+                                                ].map((r) => (
+                                                    <li key={r.label} className="flex items-center gap-2 text-xs">
+                                                        <CheckCircle2
+                                                            size={14}
+                                                            className={r.ok ? "text-emerald-500" : "text-slate-300"}
+                                                        />
+                                                        <span className={r.ok ? "text-emerald-700 font-semibold" : "text-slate-400"}>
+                                                            {r.label}
+                                                        </span>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        )}
+                                    </>
+                                )}
+                            </>
                         )}
-                    </div>
+
+                        {mode === "forgot-email-step2" && (
+                            <>
+                                <div>
+                                    <label className="block text-xs font-bold text-slate-600 mb-1.5 ml-1">
+                                        Código de Segurança (PIN) *
+                                    </label>
+                                    <div className="relative">
+                                        <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                            <KeyRound size={18} />
+                                        </div>
+                                        <input
+                                            type="text"
+                                            name="pin"
+                                            required
+                                            maxLength={6}
+                                            inputMode="numeric"
+                                            value={formData.pin}
+                                            onChange={handleChange}
+                                            className={`${inputBaseClass} font-bold tracking-[0.3em]`}
+                                            placeholder="000000"
+                                        />
+                                    </div>
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-bold text-slate-600 mb-1.5 ml-1">
+                                        Novo E-mail Principal *
+                                    </label>
+                                    <div className="relative">
+                                        <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                            <Mail size={18} />
+                                        </div>
+                                        <input
+                                            type="email"
+                                            name="novoEmail"
+                                            required
+                                            value={formData.novoEmail}
+                                            onChange={handleChange}
+                                            className={inputBaseClass}
+                                            placeholder="novo@uece.br"
+                                        />
+                                    </div>
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-bold text-slate-600 mb-1.5 ml-1">
+                                        Novo E-mail Secundário
+                                    </label>
+                                    <div className="relative">
+                                        <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                            <Mail size={18} />
+                                        </div>
+                                        <input
+                                            type="email"
+                                            name="novoEmailSecundario"
+                                            value={formData.novoEmailSecundario}
+                                            onChange={handleChange}
+                                            className={inputBaseClass}
+                                            placeholder="opcional@gmail.com"
+                                        />
+                                    </div>
+                                </div>
+                            </>
+                        )}
+
+                        <div className="space-y-3 pt-2">
+                            <button
+                                type="submit"
+                                disabled={formLocked}
+                                className="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl shadow-lg shadow-orange-500/20 text-xs font-extrabold text-white bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 disabled:opacity-60 disabled:shadow-none disabled:cursor-not-allowed transition-all uppercase tracking-widest"
+                            >
+                                {isLoading ? (
+                                    <>
+                                        <Loader2 size={16} className="animate-spin" />
+                                        {mode === "login" ? "Verificando acesso..." : "Processando..."}
+                                    </>
+                                ) : (
+                                    <>
+                                        {mode === "login"
+                                            ? "Entrar na plataforma"
+                                            : mode === "register"
+                                            ? "Criar conta"
+                                            : mode === "forgot-email-step2"
+                                            ? "Confirmar Alteração"
+                                            : "Enviar Código"}
+                                        <ArrowRight size={16} />
+                                    </>
+                                )}
+                            </button>
+
+                            {mode === "login" && (
+                                <button
+                                    type="button"
+                                    disabled={formLocked}
+                                    onClick={handleGuestAccess}
+                                    className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-2xl border border-slate-200 bg-slate-50/60 text-xs font-bold text-slate-600 hover:bg-slate-100 hover:text-slate-900 hover:border-slate-300 disabled:opacity-50 disabled:cursor-not-allowed transition-all uppercase tracking-wider"
+                                >
+                                    <Eye size={16} /> Explorar como visitante
+                                </button>
+                            )}
+                        </div>
+                    </fieldset>
                 </form>
 
                 {/* Links auxiliares do rodapé */}
@@ -957,8 +1017,9 @@ export default function LoginPage() {
                     {mode !== "forgot-email-step1" && mode !== "forgot-email-step2" && (
                         <button
                             type="button"
+                            disabled={formLocked}
                             onClick={() => trocarModo("forgot-email-step1")}
-                            className="text-xs font-semibold text-slate-400 hover:text-orange-600 transition-colors"
+                            className="text-xs font-semibold text-slate-400 hover:text-orange-600 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                         >
                             Perdi acesso ao meu e-mail institucional
                         </button>
@@ -966,7 +1027,9 @@ export default function LoginPage() {
 
                     <Link
                         href="/"
-                        className="text-xs font-bold text-slate-500 hover:text-slate-900 inline-flex items-center gap-1.5 transition-colors"
+                        className={`text-xs font-bold text-slate-500 hover:text-slate-900 inline-flex items-center gap-1.5 transition-colors ${
+                            formLocked ? "pointer-events-none opacity-40" : ""
+                        }`}
                     >
                         <ArrowLeft size={14} /> Voltar para o portal
                     </Link>
