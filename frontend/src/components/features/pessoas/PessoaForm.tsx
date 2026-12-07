@@ -7,9 +7,10 @@ import {
     BookOpen, Link as LinkIcon, Save, Loader2, Check
 } from "lucide-react";
 import { FormGroup } from "@/components/ui/FormGroup";
+import { formatarTelefone, validarTelefone, MAX_TELEFONE_CHARS } from "@/lib/telefone";
 
 const PAPEL_OPCOES = ["ALUNO", "PESQUISADOR", "SERVIDOR", "PROFESSOR", "PERSONALIDADE", "EX_ALUNO"];
-
+const MAX_MATRICULA_CHARS = 30;
 interface PessoaFormProps {
     initialData?: any;
     onSubmit: (payload: any) => void;
@@ -69,7 +70,11 @@ export function PessoaForm({ initialData, onSubmit, isLoading }: PessoaFormProps
     }, []);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-        setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
+        const { name, value } = e.target;
+        setFormData(prev => ({
+            ...prev,
+            [name]: name === "matricula" ? value.slice(0, MAX_MATRICULA_CHARS) : value
+        }));
     };
 
     const handleToggleMulti = (key: 'startupIds' | 'protecaoIds', id: number) => {
@@ -81,8 +86,19 @@ export function PessoaForm({ initialData, onSubmit, isLoading }: PessoaFormProps
 
 
 
+    const erroTelefone = validarTelefone(formData.telefone);
+
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
+
+        if (erroTelefone) {
+            const input = e.currentTarget instanceof HTMLFormElement
+                ? e.currentTarget.querySelector<HTMLInputElement>('[name="telefone"]')
+                : null;
+            input?.scrollIntoView({ behavior: "smooth", block: "center" });
+            input?.focus();
+            return;
+        }
 
         const payload = {
             ...formData,
@@ -114,11 +130,33 @@ export function PessoaForm({ initialData, onSubmit, isLoading }: PessoaFormProps
                         <FormGroup label="Email Corporativo *">
                             <input type="email" name="email" required className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" value={formData.email} onChange={handleChange} />
                         </FormGroup>
-                        <FormGroup label="Telefone / WhatsApp">
-                            <input type="text" name="telefone" className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm" value={formData.telefone} onChange={handleChange} />
+                        <FormGroup label="Telefone / WhatsApp" error={erroTelefone}>
+                            <input
+                                type="tel"
+                                inputMode="numeric"
+                                name="telefone"
+                                maxLength={15}
+                                placeholder="(85) 99999-9999"
+                                aria-invalid={Boolean(erroTelefone)}
+                                className={`w-full px-4 py-3 rounded-xl border bg-slate-50 text-sm focus:ring-2 focus:ring-indigo-500 outline-none ${
+                                    erroTelefone ? "border-red-400 bg-red-50" : "border-slate-200"
+                                }`}
+                                value={formData.telefone}
+                                onChange={handleChange}
+                            />
                         </FormGroup>
                         <FormGroup label="Matrícula">
-                            <input type="text" name="matricula" className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm" value={formData.matricula} onChange={handleChange} />
+                            <input
+                                type="text"
+                                name="matricula"
+                                maxLength={MAX_MATRICULA_CHARS}
+                                className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
+                                value={formData.matricula}
+                                onChange={handleChange}
+                            />
+                            <p className="text-right text-[10px] font-bold text-gray-400 mt-1">
+                                {formData.matricula.length}/{MAX_MATRICULA_CHARS}
+                            </p>
                         </FormGroup>
                     </div>
                     <FormGroup label="Biografia Profissional">

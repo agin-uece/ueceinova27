@@ -11,9 +11,10 @@ import {
 } from "lucide-react";
 import { useSecureAction } from "@/hooks/useSecureAction";
 import { useHouveAlteracao } from "@/hooks/useHouveAlteracao";
-
+import { formatarTelefone, validarTelefone, MAX_TELEFONE_CHARS } from "@/lib/telefone";
 // Opções baseadas no Enum Papel do Backend
 const PAPEL_OPCOES = ["ALUNO", "PESQUISADOR", "SERVIDOR", "PROFESSOR", "PERSONALIDADE", "EX_ALUNO"];
+const MAX_MATRICULA_CHARS = 30;
 
 function EditarPessoaForm() {
     const router = useRouter();
@@ -92,7 +93,7 @@ function EditarPessoaForm() {
                     
                     const carregado = {
                         nome: data.nome || "",
-                        telefone: data.telefone || "",
+                        telefone: data.telefone ? formatarTelefone(data.telefone) : "",
                         areaPesquisa: data.areaPesquisa || "",
                         titulacao: data.titulacao || "",
                         instituicao: data.instituicao || "",
@@ -126,7 +127,16 @@ function EditarPessoaForm() {
     }, [id, redefinirBase]);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-        setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
+        const { name, value } = e.target;
+        setFormData(prev => ({
+            ...prev,
+            [name]:
+                name === "matricula"
+                    ? value.slice(0, MAX_MATRICULA_CHARS)
+                    : name === "telefone"
+                    ? formatarTelefone(value)
+                    : value
+        }));
     };
 
     const handleToggleMulti = (key: 'startupIds' | 'protecaoIds', itemId: number) => {
@@ -136,9 +146,20 @@ function EditarPessoaForm() {
         }));
     };
 
+    const erroTelefone = validarTelefone(formData.telefone);
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setFeedback(null);
+
+        if (erroTelefone) {
+            const input = e.currentTarget instanceof HTMLFormElement
+                ? e.currentTarget.querySelector<HTMLInputElement>('[name="telefone"]')
+                : null;
+            input?.scrollIntoView({ behavior: "smooth", block: "center" });
+            input?.focus();
+            return;
+        }
 
         // 1. Função fetch que será executada pelo hook (com possível PIN)
         const fetchEditar = async (pin?: string) => {
@@ -230,11 +251,36 @@ function EditarPessoaForm() {
                                 </div>
                                 <div className="space-y-1">
                                     <label className="text-[10px] font-bold text-slate-400 uppercase ml-1">Telefone</label>
-                                    <input type="text" name="telefone" className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm" value={formData.telefone} onChange={handleChange} />
+                                    <input
+                                        type="tel"
+                                        inputMode="numeric"
+                                        name="telefone"
+                                        maxLength={MAX_TELEFONE_CHARS}
+                                        placeholder="(85) 99999-9999"
+                                        aria-invalid={Boolean(erroTelefone)}
+                                        className={`w-full px-4 py-3 rounded-xl border text-sm focus:ring-2 focus:ring-indigo-500 outline-none ${
+                                            erroTelefone ? "border-red-400 bg-red-50" : "border-slate-200 bg-slate-50"
+                                        }`}
+                                        value={formData.telefone}
+                                        onChange={handleChange}
+                                    />
+                                    {erroTelefone && (
+                                        <p className="text-xs text-red-500 font-medium ml-1">{erroTelefone}</p>
+                                    )}
                                 </div>
                                 <div className="space-y-1">
                                     <label className="text-[10px] font-bold text-slate-400 uppercase ml-1">Matrícula</label>
-                                    <input type="text" name="matricula" className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm" value={formData.matricula} onChange={handleChange} />
+                                    <input
+                                        type="text"
+                                        name="matricula"
+                                        maxLength={MAX_MATRICULA_CHARS}
+                                        className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
+                                        value={formData.matricula}
+                                        onChange={handleChange}
+                                    />
+                                    <p className="text-right text-[10px] font-bold text-slate-400">
+                                        {formData.matricula.length}/{MAX_MATRICULA_CHARS}
+                                    </p>
                                 </div>
                             </div>
                             <div className="space-y-1">
