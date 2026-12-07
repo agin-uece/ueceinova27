@@ -1,5 +1,5 @@
 export interface Jogo {
-    id: number; nome: string; descricao: string; genero: string; plataforma: string;
+    id: number; nome: string; descricao: string; genero: string; plataformas: string[];
     dataLancamento: string; linkDownload: string; site: string;
     linguagens: string[]; engine: string; protecoes: string[];
     tipoJogo: string; anoDesenvolvimento: string; estagioDesenvolvimento: string; 

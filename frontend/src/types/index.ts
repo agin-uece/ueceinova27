@@ -115,7 +115,7 @@ export interface Jogo {
     genero: string;
     tipoJogo?: string;
     faixaEtaria?: string;
-    plataforma: string;
+    plataformas: string[];
     urlFoto: string | null;
     engine: string | null;
     linguagens?: string[];
@@ -137,7 +137,7 @@ export interface JogoFormData {
     nome: string;
     descricao: string;
     genero: string;
-    plataforma: string;
+    plataformas: string[];
     dataLancamento: string;
     linkDownload: string;
     site: string;

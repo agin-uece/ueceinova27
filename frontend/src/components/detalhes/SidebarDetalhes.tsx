@@ -5,6 +5,7 @@ import {
     Clock, MapPin, Wrench
 } from "lucide-react";
 import { InfoItem } from "../ui/SharedUI";
+import { formatarPlataformas } from "../features/jogos/plataformas";
 
 const temValor = (v: any) => v !== null && v !== undefined && v !== "" && v !== "null" && v !== "undefined";
 
@@ -55,7 +56,7 @@ export const SidebarDetalhes = ({ entidade, data, urlRetorno, nomeJogoVinculado 
     const temResumoGeral =
         (entidade === 'protecoes' && (temValor(data.natureza) || temValor(data.dataDeposito) || data.jogoId)) ||
         (entidade === 'startups' && (temValor(data.status) || temValor(data.area) || temValor(data.email) || temValor(data.telefone))) ||
-        (entidade === 'jogos' && (temValor(data.genero) || temValor(data.plataforma) || temValor(data.dataLancamento) || temValor(data.faixaEtaria))) ||
+        (entidade === 'jogos' && (temValor(data.genero) || temValor(formatarPlataformas(data.plataformas)) || temValor(data.dataLancamento) || temValor(data.faixaEtaria))) ||
         (entidade === 'laboratorios' && (temValor(data.coordenacao) || temValor(data.localizacao) || temValor(horario))) ||
         (entidade === 'servicos' && temValor(data.areaAtuacao));
 
@@ -86,7 +87,14 @@ export const SidebarDetalhes = ({ entidade, data, urlRetorno, nomeJogoVinculado 
                     {entidade === 'jogos' && (
                         <>
                             {temValor(data.genero) && <InfoItem icon={Gamepad2} label="Gênero Principal" value={data.genero} colorClass="text-modulo-jogos" />}
-                            {temValor(data.plataforma) && <InfoItem icon={Layers} label="Plataforma Suportada" value={data.plataforma} colorClass="text-modulo-jogos" />}
+                            {temValor(formatarPlataformas(data.plataformas)) && (
+                                <InfoItem
+                                    icon={Layers}
+                                    label={data.plataformas.length > 1 ? "Plataformas Suportadas" : "Plataforma Suportada"}
+                                    value={formatarPlataformas(data.plataformas)}
+                                    colorClass="text-modulo-jogos"
+                                />
+                            )}
                             {temValor(data.dataLancamento) && <InfoItem icon={Calendar} label="Data Lançamento" value={data.dataLancamento} colorClass="text-modulo-jogos" />}
                             {temValor(data.faixaEtaria) && <InfoItem icon={User} label="Faixa Etária" value={data.faixaEtaria?.replace(/_/g, ' ')} colorClass="text-modulo-jogos" />}
                         </>

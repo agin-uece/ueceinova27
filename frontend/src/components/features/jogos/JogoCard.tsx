@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Cpu, Layers, Edit, Trash2, CheckSquare } from "lucide-react";
 import { Jogo } from "@/types";
+import { formatarPlataformas } from "./plataformas";
 
 interface JogoCardProps {
     jogo: Jogo;
@@ -64,10 +65,12 @@ export function JogoCard({ jogo, userRole, isViewingMyGames, adminStatusFilter, 
                             <Cpu size={14} className="text-modulo-jogos" />
                             <span className="text-[10px] font-medium uppercase line-clamp-1">{jogo.engine || "Custom"}</span>
                         </div>
-                        <div className="flex items-center gap-1.5 text-gray-500 bg-gray-50 px-3 py-2 rounded-xl border border-gray-100">
-                            <Layers size={14} className="text-modulo-jogos" />
-                            <span className="text-[10px] font-medium uppercase line-clamp-1">{jogo.plataforma}</span>
-                        </div>
+                        {jogo.plataformas?.length > 0 && (
+                            <div className="flex items-center gap-1.5 text-gray-500 bg-gray-50 px-3 py-2 rounded-xl border border-gray-100">
+                                <Layers size={14} className="text-modulo-jogos" />
+                                <span className="text-[10px] font-medium uppercase line-clamp-1">{formatarPlataformas(jogo.plataformas)}</span>
+                            </div>
+                        )}
                     </div>
                 </div>
             </Link>

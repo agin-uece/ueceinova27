@@ -49,11 +49,12 @@ export default function PesquisarJogosPage() {
     // ✅ isProcessing vem do hook agora, não é estado manual
     const { execute, isProcessing: isDeletingMfa } = useSecureAction();
 
-    const [filtros, setFiltros] = useState({
-        nome: "", genero: "", plataforma: "", dataLancamento: "",
+    const FILTROS_VAZIOS = {
+        nome: "", genero: "", plataformas: [] as string[], dataLancamento: "",
         tipoJogo: "", estagioDesenvolvimento: "", engineId: "", linguagemId: "",
         status: "", faixaEtaria: ""
-    });
+    };
+    const [filtros, setFiltros] = useState(FILTROS_VAZIOS);
 
     useEffect(() => {
         const carregarSessao = () => {
@@ -107,10 +108,17 @@ export default function PesquisarJogosPage() {
         } catch (e) { console.error(e); } finally { setIsLoading(false); }
     };
 
-    const handleBuscar = (page = 0) => {
+    // filtrosAtuais permite buscar com valores recém-definidos (ex.: após resetar),
+    // já que o setFiltros só reflete no próximo render
+    const handleBuscar = (page = 0, filtrosAtuais = filtros) => {
         setIsViewingMyGames(false); setAdminStatusFilter("");
         const params = new URLSearchParams();
-        Object.entries(filtros).forEach(([k, v]) => { if (v && k !== "status") params.append(k, v.toString()); });
+        Object.entries(filtrosAtuais).forEach(([k, v]) => {
+            if (k === "status") return;
+            // Listas (ex.: plataformas) vão como parâmetro repetido: ?plataformas=PC&plataformas=WEB
+            if (Array.isArray(v)) v.forEach(item => params.append(k, item));
+            else if (v) params.append(k, v.toString());
+        });
         params.append("page", page.toString()); params.append("size", "8");
         performFetch(`${process.env.NEXT_PUBLIC_API_URL}/jogos/buscar?${params.toString()}`);
     };
@@ -253,8 +261,14 @@ export default function PesquisarJogosPage() {
                             filtros={filtros}
                             onInputChange={(e) => setFiltros(prev => ({ ...prev, [e.target.name]: e.target.value }))}
                             onToggleLinguagem={(id) => setFiltros(prev => ({ ...prev, linguagemId: prev.linguagemId === id ? "" : id }))}
-                            onClearSingle={(key) => setFiltros(prev => ({ ...prev, [key]: "" }))}
-                            onClearAll={() => { setFiltros({ nome: "", genero: "", plataforma: "", dataLancamento: "", tipoJogo: "", estagioDesenvolvimento: "", engineId: "", linguagemId: "", status: "", faixaEtaria: "" }); handleBuscar(0); }}
+                            onTogglePlataforma={(plat) => setFiltros(prev => ({
+                                ...prev,
+                                plataformas: prev.plataformas.includes(plat)
+                                    ? prev.plataformas.filter(p => p !== plat)
+                                    : [...prev.plataformas, plat]
+                            }))}
+                            onClearSingle={(key) => setFiltros(prev => ({ ...prev, [key]: Array.isArray(prev[key as keyof typeof prev]) ? [] : "" }))}
+                            onClearAll={() => { setFiltros(FILTROS_VAZIOS); handleBuscar(0, FILTROS_VAZIOS); }}
                             onSubmit={(e) => { e.preventDefault(); setIsFilterVisible(false); isViewingMyGames ? handleMeusJogos(0) : handleBuscar(0); }}
                             isLoading={isLoading}
                             engines={engines} linguagens={linguagens} generos={generos}
