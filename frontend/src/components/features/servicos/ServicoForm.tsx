@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { FormGroup } from "@/components/ui/FormGroup";
 import { useHouveAlteracao } from "@/hooks/useHouveAlteracao";
+import { formatarTelefone, validarTelefone, MAX_TELEFONE_CHARS } from "@/lib/telefone";
 
 interface ServicoFormProps {
     initialData?: any;
@@ -28,7 +29,7 @@ export function ServicoForm({ initialData, onSubmit, isLoading }: ServicoFormPro
         descricao: initialData?.descricao || "",
         contato: initialData?.contato || "",
         email: initialData?.email || "",
-        telefone: initialData?.telefone || ""
+        telefone: initialData?.telefone ? formatarTelefone(initialData.telefone) : ""
     });
 
     const { houveAlteracao, redefinirBase } = useHouveAlteracao(formData);
@@ -76,7 +77,10 @@ export function ServicoForm({ initialData, onSubmit, isLoading }: ServicoFormPro
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
-        setFormData(prev => ({ ...prev, [name]: value }));
+        setFormData(prev => ({
+            ...prev,
+            [name]: name === "telefone" ? formatarTelefone(value) : value
+        }));
     };
 
     const handleLaboratorioToggle = (id: number) => {
@@ -89,10 +93,20 @@ export function ServicoForm({ initialData, onSubmit, isLoading }: ServicoFormPro
         });
     };
 
+    const erroTelefone = validarTelefone(formData.telefone);
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (formData.prestadoresIds.length === 0) {
             setErroPrestador(true);
+            return;
+        }
+        if (erroTelefone) {
+            const input = e.currentTarget instanceof HTMLFormElement
+                ? e.currentTarget.querySelector<HTMLInputElement>('[name="telefone"]')
+                : null;
+            input?.scrollIntoView({ behavior: "smooth", block: "center" });
+            input?.focus();
             return;
         }
         const salvou = await onSubmit(formData);
@@ -243,9 +257,26 @@ export function ServicoForm({ initialData, onSubmit, isLoading }: ServicoFormPro
                             <Mail size={16} className="text-slate-400" />
                             <input type="email" name="email" value={formData.email} onChange={handleChange} className="bg-transparent outline-none text-xs w-full" />
                         </div>
-                        <div className="flex items-center gap-2 p-3 bg-slate-50 rounded-xl border border-slate-100">
-                            <Phone size={16} className="text-slate-400" />
-                            <input type="text" name="telefone" value={formData.telefone} onChange={handleChange} className="bg-transparent outline-none text-xs w-full" />
+                        <div className="space-y-1">
+                            <div className={`flex items-center gap-2 p-3 rounded-xl border transition-colors ${
+                                erroTelefone ? "bg-red-50 border-red-400" : "bg-slate-50 border-slate-100"
+                            }`}>
+                                <Phone size={16} className={erroTelefone ? "text-red-400 shrink-0" : "text-slate-400 shrink-0"} />
+                                <input
+                                    type="tel"
+                                    inputMode="numeric"
+                                    name="telefone"
+                                    maxLength={MAX_TELEFONE_CHARS}
+                                    placeholder="(85) 99999-9999"
+                                    aria-invalid={Boolean(erroTelefone)}
+                                    value={formData.telefone}
+                                    onChange={handleChange}
+                                    className="bg-transparent outline-none text-xs w-full"
+                                />
+                            </div>
+                            {erroTelefone && (
+                                <p className="text-[11px] text-red-500 font-medium ml-1">{erroTelefone}</p>
+                            )}
                         </div>
                     </div>
                 </section>

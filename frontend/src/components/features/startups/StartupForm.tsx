@@ -8,6 +8,7 @@ import {
 import { FormGroup } from "@/components/ui/FormGroup";
 import { useHouveAlteracao } from "@/hooks/useHouveAlteracao";
 import { Incubacao } from "@/types/entidades";
+import { formatarTelefone, validarTelefone, MAX_TELEFONE_CHARS } from "@/lib/telefone";
 
 interface StartupFormProps {
     initialData?: any;
@@ -74,7 +75,7 @@ export function StartupForm({ initialData, onSubmit, isLoading }: StartupFormPro
         dataFundacao: initialData?.dataFundacao || "",
         site: initialData?.site || "",
         email: initialData?.email || "",
-        telefone: initialData?.telefone || "",
+        telefone: initialData?.telefone ? formatarTelefone(initialData.telefone) : "",
         logo: initialData?.logo || "",
         incubacaoId: (initialData?.incubacaoId ?? null) as number | null,
         fotosInput: initialData?.fotos ? initialData.fotos.join(", ") : "",
@@ -120,6 +121,11 @@ export function StartupForm({ initialData, onSubmit, isLoading }: StartupFormPro
             return;
         }
 
+        if (name === "telefone") {
+            setFormData(prev => ({ ...prev, telefone: formatarTelefone(value) }));
+            return;
+        }
+
         if (name === "dataFundacao") {
             setFormData(prev => ({ ...prev, dataFundacao: value }));
             if (value && value > obterDataHojeLocal()) {
@@ -145,6 +151,7 @@ export function StartupForm({ initialData, onSubmit, isLoading }: StartupFormPro
         }
     };
 
+    const erroTelefone = validarTelefone(formData.telefone);
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
@@ -152,6 +159,10 @@ export function StartupForm({ initialData, onSubmit, isLoading }: StartupFormPro
 
         if (!validarCNPJ(formData.cnpj)) {
             setCnpjErro("Informe um CNPJ válido antes de salvar.");
+            temErro = true;
+        }
+
+        if (erroTelefone) {
             temErro = true;
         }
 
@@ -340,9 +351,26 @@ export function StartupForm({ initialData, onSubmit, isLoading }: StartupFormPro
                             <Mail size={16} className="text-slate-400" />
                             <input type="email" name="email" value={formData.email} onChange={handleChange} className="bg-transparent outline-none text-xs w-full font-medium" placeholder="E-mail comercial" />
                         </div>
-                        <div className="flex items-center gap-2 p-3 bg-slate-50 rounded-xl border border-slate-100">
-                            <Phone size={16} className="text-slate-400" />
-                            <input type="text" name="telefone" value={formData.telefone} onChange={handleChange} className="bg-transparent outline-none text-xs w-full font-medium" placeholder="Telefone" />
+                        <div className="space-y-1">
+                            <div className={`flex items-center gap-2 p-3 rounded-xl border transition-colors ${
+                                erroTelefone ? "bg-red-50 border-red-400" : "bg-slate-50 border-slate-100"
+                            }`}>
+                                <Phone size={16} className={erroTelefone ? "text-red-400 shrink-0" : "text-slate-400 shrink-0"} />
+                                <input
+                                    type="tel"
+                                    inputMode="numeric"
+                                    name="telefone"
+                                    maxLength={MAX_TELEFONE_CHARS}
+                                    aria-invalid={Boolean(erroTelefone)}
+                                    value={formData.telefone}
+                                    onChange={handleChange}
+                                    className="bg-transparent outline-none text-xs w-full font-medium"
+                                    placeholder="(85) 99999-9999"
+                                />
+                            </div>
+                            {erroTelefone && (
+                                <p className="text-[11px] text-red-500 font-medium ml-1">{erroTelefone}</p>
+                            )}
                         </div>
                         <div className="flex items-center gap-2 p-3 bg-slate-50 rounded-xl border border-slate-100">
                             <AtSign size={16} className="text-slate-400" />
