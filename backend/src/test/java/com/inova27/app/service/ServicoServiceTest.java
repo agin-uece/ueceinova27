@@ -47,6 +47,7 @@ class ServicoServiceTest {
     void setUp() {
         servicoPadrao = new Servico();
         servicoPadrao.setId(1L);
+        servicoPadrao.setNome("Consultoria Especializada");
         servicoPadrao.setAreaAtuacao("TI");
         servicoPadrao.setDescricao("Descrição do serviço");
         servicoPadrao.setEmail("servico@email.com");
@@ -55,14 +56,14 @@ class ServicoServiceTest {
         servicoPadrao.setPrestadores(new HashSet<>());
     }
 
-    // ServicoCreateDTO(prestadoresIds, areaAtuacao, descricao, contato, email, telefone)
+    // ServicoCreateDTO(nome, prestadoresIds, areaAtuacao, descricao, contato, email, telefone)
     private ServicoCreateDTO dtoCreate(Set<Long> prestadoresIds) {
-        return new ServicoCreateDTO(prestadoresIds, "TI", "Descrição", "Contato", "s@email.com", "85999999999");
+        return new ServicoCreateDTO("Consultoria Especializada", prestadoresIds, "TI", "Descrição", "Contato", "s@email.com", "85999999999");
     }
 
-    // ServicoUpdateDTO(prestadoresIds, areaAtuacao, descricao, contato, email, telefone)
+    // ServicoUpdateDTO(nome, prestadoresIds, areaAtuacao, descricao, contato, email, telefone)
     private ServicoUpdateDTO dtoUpdate(Set<Long> prestadoresIds) {
-        return new ServicoUpdateDTO(prestadoresIds, "Nova Área", "Nova Desc", null, null, null);
+        return new ServicoUpdateDTO("Novo Nome", prestadoresIds, "Nova Área", "Nova Desc", null, null, null);
     }
 
     @Nested
@@ -78,6 +79,7 @@ class ServicoServiceTest {
             ServicoResponseDTO resultado = servicoService.criar(dtoCreate(null), 1L);
 
             assertThat(resultado).isNotNull();
+            assertThat(resultado.nome()).isEqualTo("Consultoria Especializada");
             verify(repository).save(any(Servico.class));
             verify(indexador).agendarIndexacao(any());
             verify(auditoriaService).registrarLog(eq("Servico"), eq(1L), eq(AcaoAuditoria.CRIACAO), eq(1L), any());
@@ -166,6 +168,7 @@ class ServicoServiceTest {
             ServicoResponseDTO resultado = servicoService.atualizar(1L, dto, 1L);
 
             assertThat(resultado).isNotNull();
+            assertThat(resultado.nome()).isEqualTo("Novo Nome");
             verify(indexador).agendarIndexacao(any());
             verify(auditoriaService).registrarLog(eq("Servico"), eq(1L), eq(AcaoAuditoria.EDICAO), eq(1L), eq(dto));
         }

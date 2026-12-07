@@ -44,6 +44,7 @@ public class ServicoService {
 
         validarDuplicidade(
                 null,
+                dto.nome(),
                 dto.areaAtuacao(),
                 dto.descricao(),
                 dto.contato(),
@@ -59,6 +60,7 @@ public class ServicoService {
             servico.setPrestadores(new HashSet<>(prestadoresEncontrados));
         }
 
+        servico.setNome(dto.nome());
         servico.setAreaAtuacao(dto.areaAtuacao());
         servico.setDescricao(dto.descricao());
         servico.setContato(dto.contato());
@@ -100,6 +102,7 @@ public class ServicoService {
         Servico servico = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(MSG_SERVICO_NAO_ENCONTRADO));
 
+        String novoNome = dto.nome() != null ? dto.nome() : servico.getNome();
         String novaArea = dto.areaAtuacao() != null ? dto.areaAtuacao() : servico.getAreaAtuacao();
         String novaDescricao = dto.descricao() != null ? dto.descricao() : servico.getDescricao();
         String novoContato = dto.contato() != null ? dto.contato() : servico.getContato();
@@ -110,13 +113,14 @@ public class ServicoService {
                 ? new HashSet<>(dto.prestadoresIds())
                 : servico.getPrestadores().stream().map(Laboratorio::getId).collect(Collectors.toSet());
 
-        validarDuplicidade(id, novaArea, novaDescricao, novoContato, novoEmail, novoTelefone, novosPrestadoresIds);
+        validarDuplicidade(id, novoNome, novaArea, novaDescricao, novoContato, novoEmail, novoTelefone, novosPrestadoresIds);
 
         if (dto.prestadoresIds() != null) {
             List<Laboratorio> prestadoresEncontrados = laboratorioRepository.findAllById(dto.prestadoresIds());
             servico.setPrestadores(new HashSet<>(prestadoresEncontrados));
         }
 
+        if (dto.nome() != null) servico.setNome(dto.nome());
         if (dto.areaAtuacao() != null) servico.setAreaAtuacao(dto.areaAtuacao());
         if (dto.descricao() != null) servico.setDescricao(dto.descricao());
         if (dto.contato() != null) servico.setContato(dto.contato());
@@ -155,6 +159,7 @@ public class ServicoService {
 
     private void validarDuplicidade(
             Long idIgnorado,
+            String nome,
             String areaAtuacao,
             String descricao,
             String contato,
@@ -163,7 +168,7 @@ public class ServicoService {
             Set<Long> prestadoresIdsNovo) {
 
         List<Servico> candidatos = repository.findCandidatosDuplicados(
-                areaAtuacao, descricao, contato, email, telefone
+                nome, areaAtuacao, descricao, contato, email, telefone
         );
 
         Set<Long> idsNovo = prestadoresIdsNovo != null
@@ -192,6 +197,7 @@ public class ServicoService {
 
         return new ServicoResponseDTO(
                 servico.getId(),
+                servico.getNome(),
                 nomesPrestadores,
                 servico.getAreaAtuacao(),
                 servico.getDescricao(),

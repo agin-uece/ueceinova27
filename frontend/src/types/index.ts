@@ -31,6 +31,7 @@ export interface Startup {
 
 export interface Servico {
     id: number;
+    nome: string;
     prestadoresNomes: string[];
     areaAtuacao: string;
     descricao: string;

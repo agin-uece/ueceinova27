@@ -404,7 +404,7 @@ export const SecaoLaboratorios = ({ data, servicos = [] }: { data: any; servicos
                     <div className="flex flex-wrap gap-2">
                         {servicos.map((s: any) => (
                             <Tag key={s.id} color={COR.servicos.tag}>
-                                <Wrench size={12} className="inline mr-1" />{s.areaAtuacao}
+                                <Wrench size={12} className="inline mr-1" />{s.nome || s.areaAtuacao}
                             </Tag>
                         ))}
                     </div>

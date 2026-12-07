@@ -1,6 +1,7 @@
 package com.inova27.app.dto.laboratorio;
 
 import com.inova27.app.model.NaturezaLaboratorio;
+import jakarta.validation.constraints.Size;
 
 import java.time.LocalTime;
 import java.util.Set;
@@ -12,6 +13,7 @@ public record LaboratorioCreateDTO(
         String area,
         String email,
         String site,
+        @Size(max = 15, message = "O telefone deve ter no máximo 15 caracteres.")
         String telefone,
         Set<NaturezaLaboratorio> naturezas,
         String curso,

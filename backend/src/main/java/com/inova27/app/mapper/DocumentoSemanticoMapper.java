@@ -256,10 +256,16 @@ public class DocumentoSemanticoMapper {
                 ? s.getPrestadores().stream().map(Laboratorio::getNome).collect(Collectors.joining(", "))
                 : "Não especificado";
 
+        String nomeServico = safe(s.getNome());
+        String titulo = nomeServico.isEmpty()
+                ? "Serviço: " + safe(s.getAreaAtuacao())
+                : "Serviço: " + nomeServico;
+
         String descricao = "Serviço na área de " + safe(s.getAreaAtuacao()) +
                 ", prestado por " + prestadorNome;
 
         String texto = """
+                Nome: %s
                 Prestador: %s
                 Area de Atuacao: %s
                 Descricao: %s
@@ -267,6 +273,7 @@ public class DocumentoSemanticoMapper {
                 Email: %s
                 Telefone: %s
                 """.formatted(
+                nomeServico,
                 prestadorNome,
                 safe(s.getAreaAtuacao()),
                 safe(s.getDescricao()),
@@ -279,7 +286,7 @@ public class DocumentoSemanticoMapper {
         return new DocumentoSemantico(
                 "servicos",
                 s.getId(),
-                "Serviço: " + safe(s.getAreaAtuacao()),
+                titulo,
                 descricao,
                 textoCompleto
         );

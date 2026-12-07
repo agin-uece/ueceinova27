@@ -32,6 +32,11 @@ public class ServicoSpecification {
                 predicates.add(TextoBuscaUtils.contem(cb, root.get("areaAtuacao"), filtro.areaAtuacao()));
             }
 
+            // Filtro de Texto: Nome do Serviço (Busca parcial, ignorando maiúsculas e acentos)
+            if (filtro.nome() != null && !filtro.nome().isBlank()) {
+                predicates.add(TextoBuscaUtils.contem(cb, root.get("nome"), filtro.nome()));
+            }
+
             return cb.and(predicates.toArray(new Predicate[0]));
         };
     }
