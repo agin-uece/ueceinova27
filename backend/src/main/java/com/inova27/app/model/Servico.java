@@ -34,6 +34,10 @@ public class Servico {
     )
     private Set<Laboratorio> prestadores = new HashSet<>();
 
+    // 🔹 Nome do serviço
+    @Column(length = 150)
+    private String nome;
+
     // 🔹 Área de atuação
     @Column(name = "area_atuacao", length = 150)
     private String areaAtuacao;

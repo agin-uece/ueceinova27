@@ -4,6 +4,7 @@ import java.util.Set;
 
 public record ServicoResponseDTO(
         Long id,
+        String nome,
         Set<String> prestadoresNomes,
         String areaAtuacao,
         String descricao,

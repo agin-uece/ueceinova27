@@ -9,7 +9,7 @@ export interface LaboratorioOption {
 interface ServicoFiltersProps {
     isVisible: boolean;
     onToggleVisibility: () => void;
-    filtros: { areaAtuacao: string; laboratorioId: string };
+    filtros: { nome: string; areaAtuacao: string; laboratorioId: string };
     onInputChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
     onSelectLaboratorio: (id: string) => void;
     onClear: () => void;
@@ -59,7 +59,21 @@ export function ServicoFilters({
                 <div className="absolute top-full left-0 w-full bg-white/95 backdrop-blur-xl border-b border-gray-200 animate-in slide-in-from-top duration-300 shadow-[0_20px_40px_-24px_rgba(15,23,42,0.25)] z-20">
                     <div className="max-w-7xl mx-auto px-6 py-8">
                         <form onSubmit={onSubmit}>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                <div>
+                                    <label className="text-[10px] font-medium text-gray-500 uppercase tracking-[0.16em] mb-2 block">
+                                        Nome do Serviço
+                                    </label>
+                                    <input
+                                        type="text"
+                                        name="nome"
+                                        value={filtros.nome}
+                                        onChange={onInputChange}
+                                        className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-gray-200 text-sm outline-none focus:ring-2 focus:ring-teal-500 transition-all"
+                                        placeholder="Ex: Análise de Água"
+                                    />
+                                </div>
+
                                 <div>
                                     <label className="text-[10px] font-medium text-gray-500 uppercase tracking-[0.16em] mb-2 block">
                                         Área de Atuação
