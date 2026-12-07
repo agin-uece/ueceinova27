@@ -5,6 +5,8 @@ import { Info, ImageIcon, Layers, Globe, Save, Loader2, Plus, X } from "lucide-r
 import { FormGroup } from "@/components/ui/FormGroup";
 import { useHouveAlteracao } from "@/hooks/useHouveAlteracao";
 import { FaixaEtariaSelect } from "./FaixaEtariaSelect";
+// Ordem estável das plataformas: o controle de "houve alteração" compara via JSON
+import { PLATAFORMA_OPCOES, ordenarPlataformas } from "./plataformas";
 
 // value = constante do enum no backend (GeneroJogo, Plataforma, TipoJogo, EstagioDesenvolvimento); label = texto exibido
 type Opcao = { value: string; label: string };
@@ -16,13 +18,6 @@ const GENERO_OPCOES: Opcao[] = [
     { value: "ESTRATEGIA", label: "Estratégia" },
     { value: "ESPORTE", label: "Esporte" },
     { value: "SIMULACAO", label: "Simulação" },
-];
-const PLATAFORMA_OPCOES: Opcao[] = [
-    { value: "PC", label: "PC" },
-    { value: "MOBILE", label: "Mobile" },
-    { value: "CONSOLE", label: "Console" },
-    { value: "WEB", label: "Web" },
-    { value: "JOGO_FISICO", label: "Jogo Físico" },
 ];
 const TIPO_JOGO_OPCOES: Opcao[] = [
     { value: "ELETRONICO", label: "Eletrônico" },
@@ -38,7 +33,7 @@ const ESTAGIO_OPCOES: Opcao[] = [
     { value: "INTERROMPIDO", label: "Interrompido" },
 ];
 
-const DATA_ISO = /^\d{4}-\d{2}-\d{2}$/;
+const DATA_ISO =/^\d{4}-\d{2}-\d{2}$/;
 
 const MAX_LINGUAGEM_CHARS = 50;
 
@@ -95,7 +90,7 @@ export function JogoForm({ initialData, onSubmit, isLoading }: JogoFormProps) {
         nome: initialData?.nome || "",
         descricao: initialData?.descricao || "",
         genero: initialData?.genero || "",
-        plataforma: initialData?.plataforma || "",
+        plataformas: ordenarPlataformas(initialData?.plataformas),
         dataLancamento: initialData?.dataLancamento || "",
         linkDownload: initialData?.linkDownload || "",
         site: initialData?.site || "",
@@ -120,7 +115,18 @@ export function JogoForm({ initialData, onSubmit, isLoading }: JogoFormProps) {
         setFormData({ ...formData, [e.target.name]: e.target.value });
     };
 
-    const adicionarLinguagem = (valorBruto?: string) => {
+    const alternarPlataforma = (valor: string) => {
+        setFormData(prev => ({
+            ...prev,
+            plataformas: ordenarPlataformas(
+                prev.plataformas.includes(valor)
+                    ? prev.plataformas.filter(p => p !== valor)
+                    : [...prev.plataformas, valor]
+            ),
+        }));
+    };
+
+    const adicionarLinguagem =(valorBruto?: string) => {
         const texto = valorBruto ?? linguagemInput;
         const novas = texto
             .split(",")
@@ -393,11 +399,28 @@ export function JogoForm({ initialData, onSubmit, isLoading }: JogoFormProps) {
                         <h2 className="font-bold text-gray-800 uppercase text-sm tracking-widest">Acesso</h2>
                     </div>
                     <div className="space-y-5">
-                        <FormGroup label="Plataforma">
-                            <select name="plataforma" value={formData.plataforma} onChange={handleChange} className="w-full py-2 border-b border-gray-100 outline-none font-medium">
-                                <option value="">Selecione</option>
-                                {PLATAFORMA_OPCOES.map(op => <option key={op.value} value={op.value}>{op.label}</option>)}
-                            </select>
+                        <FormGroup label="Plataformas">
+                            <div className="grid grid-cols-2 gap-2 pt-1">
+                                {PLATAFORMA_OPCOES.map(op => {
+                                    const marcada = formData.plataformas.includes(op.value);
+                                    return (
+                                        <label
+                                            key={op.value}
+                                            className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-sm font-medium cursor-pointer transition-colors ${marcada ? "border-orange-300 bg-orange-50 text-orange-700" : "border-gray-100 bg-gray-50 text-gray-600 hover:bg-gray-100"}`}
+                                        >
+                                            <input
+                                                type="checkbox"
+                                                name="plataformas"
+                                                value={op.value}
+                                                checked={marcada}
+                                                onChange={() => alternarPlataforma(op.value)}
+                                                className="w-4 h-4 accent-orange-500"
+                                            />
+                                            {op.label}
+                                        </label>
+                                    );
+                                })}
+                            </div>
                         </FormGroup>
                         <FormGroup label="Link Download">
                             <input type="url" name="linkDownload" value={formData.linkDownload} onChange={handleChange} className="w-full py-2 border-b border-gray-100 outline-none text-sm" />
