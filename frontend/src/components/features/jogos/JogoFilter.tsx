@@ -1,5 +1,6 @@
 import { Filter, ChevronUp, ChevronDown, RotateCcw, Search, X, Loader2 } from "lucide-react";
 import { Engine, Linguagem } from "@/types";
+import { labelPlataforma } from "./plataformas";
 
 interface JogoFiltersProps {
     isVisible: boolean;
@@ -7,6 +8,7 @@ interface JogoFiltersProps {
     filtros: any;
     onInputChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => void;
     onToggleLinguagem: (id: string) => void;
+    onTogglePlataforma: (plataforma: string) => void;
     onClearSingle: (key: string) => void;
     onClearAll: () => void;
     onSubmit: (e: React.FormEvent) => void;
@@ -21,7 +23,7 @@ interface JogoFiltersProps {
 }
 
 export function JogoFilters({
-    isVisible, onToggleVisibility, filtros, onInputChange, onToggleLinguagem,
+    isVisible, onToggleVisibility, filtros, onInputChange, onToggleLinguagem, onTogglePlataforma,
     onClearSingle, onClearAll, onSubmit, isLoading, engines, linguagens,
     generos, plataformas, tiposJogo, estagios, faixasEtarias
 }: JogoFiltersProps) {
@@ -50,7 +52,6 @@ export function JogoFilters({
                                     { label: "Engine", name: "engineId", options: engines, isEntity: true },
                                     { label: "Tipo de jogo", name: "tipoJogo", options: tiposJogo },
                                     { label: "Estágio", name: "estagioDesenvolvimento", options: estagios },
-                                    { label: "Plataforma", name: "plataforma", options: plataformas },
                                     { label: "Faixa Etária", name: "faixaEtaria", options: faixasEtarias },
                                 ].map((f) => (
                                     <div key={f.name}>
@@ -69,6 +70,23 @@ export function JogoFilters({
                                 <div>
                                     <label className="text-[10px] font-medium text-gray-500 uppercase tracking-[0.16em] mb-2 block">Lançado após</label>
                                     <input type="date" name="dataLancamento" value={filtros.dataLancamento} onChange={onInputChange} className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-gray-200 text-sm outline-none" />
+                                </div>
+                            </div>
+
+                            <div className="pt-4 border-t border-gray-50">
+                                <div className="flex justify-between items-center mb-3">
+                                    <label className="text-[10px] font-medium text-gray-500 uppercase tracking-[0.16em]">Plataformas (qualquer uma das marcadas)</label>
+                                    {filtros.plataformas?.length > 0 && <button type="button" onClick={() => onClearSingle('plataformas')} className="text-[9px] font-bold text-orange-400 hover:text-orange-600 uppercase">Remover</button>}
+                                </div>
+                                <div className="flex flex-wrap gap-2">
+                                    {plataformas.map((plat) => {
+                                        const marcada = filtros.plataformas?.includes(plat);
+                                        return (
+                                            <button key={plat} type="button" aria-pressed={marcada} onClick={() => onTogglePlataforma(plat)} className={`px-4 py-2 rounded-xl text-[10px] font-black border transition-all ${marcada ? "bg-orange-500 border-orange-500 text-white shadow-md shadow-orange-100" : "bg-gray-50 border-gray-100 text-gray-400 hover:border-orange-200"}`}>
+                                                {labelPlataforma(plat)}
+                                            </button>
+                                        );
+                                    })}
                                 </div>
                             </div>
 

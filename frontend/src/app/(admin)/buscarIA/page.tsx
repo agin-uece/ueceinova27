@@ -20,7 +20,7 @@ interface Jogo {
     nome: string;
     descricao: string;
     genero: string;
-    plataforma: string;
+    plataformas: string[]; // Set<Plataforma> vira Array no JSON
     dataLancamento: string; // LocalDate no Java vira string (ISO) no JSON
     linkDownload: string;
     site: string;
