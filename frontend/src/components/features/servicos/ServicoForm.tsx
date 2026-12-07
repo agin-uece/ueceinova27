@@ -22,6 +22,7 @@ export function ServicoForm({ initialData, onSubmit, isLoading }: ServicoFormPro
     const [erroPrestador, setErroPrestador] = useState(false);
     
     const [formData, setFormData] = useState({
+        nome: initialData?.nome || "",
         prestadoresIds: initialData?.prestadoresIds || ([] as number[]),
         areaAtuacao: initialData?.areaAtuacao || "",
         descricao: initialData?.descricao || "",
@@ -117,6 +118,19 @@ export function ServicoForm({ initialData, onSubmit, isLoading }: ServicoFormPro
                     </div>
 
                     <div className="space-y-4">
+                        <FormGroup label="Nome do Serviço *">
+                            <input
+                                type="text"
+                                name="nome"
+                                required
+                                maxLength={150}
+                                value={formData.nome}
+                                onChange={handleChange}
+                                className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:ring-2 focus:ring-teal-500 outline-none text-sm transition-all"
+                                placeholder="Ex: Análise de Água e Solo"
+                            />
+                        </FormGroup>
+
                         <FormGroup label="Área de Atuação *">
                             <input
                                 type="text"

@@ -29,12 +29,19 @@ export function ServicoCard({ servico, userRole, onDelete }: ServicoCardProps) {
                             {servico.areaAtuacao || "Geral"}
                         </div>
                         <div className="flex items-start gap-2 mb-1">
-                            <Users size={16} className="text-teal-500 shrink-0" />
-                            <h3 className="text-base font-semibold tracking-tight text-gray-900 group-hover:text-teal-600 transition-colors line-clamp-2 leading-tight">
-                                {servico.prestadoresNomes?.length > 0
-                                    ? servico.prestadoresNomes.join(", ")
-                                    : "Nenhum prestador vinculado"}
-                            </h3>
+                            <Users size={16} className="text-teal-500 shrink-0 mt-0.5" />
+                            <div>
+                                <h3 className="text-base font-semibold tracking-tight text-gray-900 group-hover:text-teal-600 transition-colors line-clamp-2 leading-tight">
+                                    {servico.nome || (servico.prestadoresNomes?.length > 0
+                                        ? servico.prestadoresNomes.join(", ")
+                                        : "Nenhum prestador vinculado")}
+                                </h3>
+                                {servico.nome && servico.prestadoresNomes?.length > 0 && (
+                                    <p className="text-[11px] text-gray-400 font-medium line-clamp-1 mt-0.5">
+                                        {servico.prestadoresNomes.join(", ")}
+                                    </p>
+                                )}
+                            </div>
                         </div>
                     </div>
                 </div>

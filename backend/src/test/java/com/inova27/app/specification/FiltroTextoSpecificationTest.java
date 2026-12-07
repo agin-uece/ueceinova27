@@ -103,10 +103,10 @@ class FiltroTextoSpecificationTest {
     }
 
     @Test
-    @DisplayName("Serviço: área de atuação")
+    @DisplayName("Serviço: área de atuação e nome")
     void servico() {
-        var filtro = new ServicoFiltroDTO(null, "Consultoría");
-        assertPadroes(ServicoSpecification.comFiltros(filtro), "%consultoria%");
+        var filtro = new ServicoFiltroDTO(null, "Consultoría", "Análise Clínica");
+        assertPadroes(ServicoSpecification.comFiltros(filtro), "%consultoria%", "%analise clinica%");
     }
 
     private void assertPadroes(Specification spec, String... esperados) {

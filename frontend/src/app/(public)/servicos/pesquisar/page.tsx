@@ -38,6 +38,7 @@ export default function PesquisarServicosPage() {
     const { execute: executeDelete, isProcessing: isDeleting } = useSecureAction();
 
     const [filtros, setFiltros] = useState({
+        nome: "",
         areaAtuacao: "",
         laboratorioId: ""
     });
@@ -74,6 +75,7 @@ export default function PesquisarServicosPage() {
         setIsLoading(true);
         try {
             const params = new URLSearchParams();
+            if (filtrosAtivos.nome) params.append("nome", filtrosAtivos.nome);
             if (filtrosAtivos.areaAtuacao) params.append("areaAtuacao", filtrosAtivos.areaAtuacao);
             if (filtrosAtivos.laboratorioId) params.append("laboratorioId", filtrosAtivos.laboratorioId);
             params.append("page", page.toString());
@@ -132,7 +134,7 @@ export default function PesquisarServicosPage() {
     };
 
     const handleClearFilters = () => {
-        const limpos = { areaAtuacao: "", laboratorioId: "" };
+        const limpos = { nome: "", areaAtuacao: "", laboratorioId: "" };
         setFiltros(limpos);
         handleBuscar(0, limpos);
     };
